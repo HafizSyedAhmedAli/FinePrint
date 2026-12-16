@@ -56,7 +56,7 @@ jobs:
           path: frontend/playwright-report
           retention-days: 7
 
-    backend:
+  backend:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
