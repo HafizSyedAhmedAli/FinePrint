@@ -19,6 +19,9 @@ services:
       DB_URL: jdbc:postgresql://db:5432/${DB_NAME}
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
+      SPRING_PROFILES_ACTIVE: prod
+      JWT_SECRET: ${JWT_SECRET}
+      COOKIE_SECURE: 'false' # local plain http; use 'true' behind HTTPS
     depends_on:
       db:
         condition: service_healthy

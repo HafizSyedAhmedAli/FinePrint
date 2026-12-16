@@ -1,0 +1,5 @@
+app:
+  auth:
+    # Development only. Real environments set JWT_SECRET and activate the "prod" profile.
+    jwt-secret: dev-only-secret-change-me-0123456789abcdef
+    cookie-secure: false
