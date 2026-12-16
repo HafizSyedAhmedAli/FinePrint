@@ -8,7 +8,9 @@ FROM oven/bun:1 AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ENV NEXT_TELEMETRY_DISABLED=1 BUILD_STANDALONE=true
+# next.config.ts bakes the /api proxy target into the build.
+ARG BACKEND_URL=http://backend:8080
+ENV NEXT_TELEMETRY_DISABLED=1 BUILD_STANDALONE=true BACKEND_URL=$BACKEND_URL
 RUN bun run build
 
 FROM node:22-alpine AS runtime
