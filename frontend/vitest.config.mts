@@ -10,10 +10,10 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     coverage: {
-  provider: 'v8',
-  include: ['src/**/*.{ts,tsx}'],
-  exclude: ['**/*.test.{ts,tsx}', '**/index.ts', '**/*.d.ts', 'e2e/**'],
-  thresholds: { lines: 70, functions: 70, branches: 70, statements: 70 },
-},
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['**/*.test.{ts,tsx}', '**/index.ts', '**/*.d.ts', 'e2e/**'],
+      thresholds: { lines: 70, functions: 70, branches: 70, statements: 70 },
+    },
   },
 });

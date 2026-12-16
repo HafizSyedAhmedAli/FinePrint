@@ -1,10 +1,19 @@
 import type { NextConfig } from 'next';
 
+// Where the Spring Boot API lives. Read when `next build` / `next dev` starts, so in Docker it is
+// passed as a build argument.
+const backendUrl = process.env.BACKEND_URL ?? 'http://localhost:8080';
+
 const nextConfig: NextConfig = {
   // Standalone output is only needed for the Docker image.
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   poweredByHeader: false,
   reactStrictMode: true,
+  // The browser only talks to this origin; /api/* is forwarded to Spring. One origin means no CORS
+  // and the SameSite=Strict auth cookies work as intended.
+  async rewrites() {
+    return [{ source: '/api/:path*', destination: `${backendUrl}/api/:path*` }];
+  },
   async headers() {
     return [
       {
