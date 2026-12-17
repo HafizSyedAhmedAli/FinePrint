@@ -18,6 +18,11 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  servlet:
+    multipart:
+      # Spring stops oversized uploads before they reach our code.
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 app:
   auth:
@@ -28,6 +33,11 @@ app:
     cookie-secure: ${COOKIE_SECURE:true}
     max-failed-logins: 5
     lock-duration: 15m
+  ingestion:
+    max-file-size: 5MB
+    max-pages: 100
+    max-text-chars: 200000
+    min-text-chars: 100
 
 server:
   shutdown: graceful
