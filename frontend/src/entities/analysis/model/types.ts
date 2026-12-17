@@ -17,6 +17,7 @@ export type Finding = {
 };
 
 export type AnalysisResult = {
+  sourceType: 'TEXT' | 'PDF';
   text: string;
   classifier: { name: string; version: string; trainedModel: boolean };
   rulesetVersion: string;

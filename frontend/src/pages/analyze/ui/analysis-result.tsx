@@ -9,8 +9,7 @@ import {
   type Severity,
 } from '@/entities/analysis';
 import { LanguageToggle } from '@/features/toggle-language';
-import { CategoryCards } from './category-cards';
-import { ScoreGauge } from './score-gauge';
+import { CategoryCards, ScoreGauge } from '@/widgets/analysis-summary';
 
 const MARK: Record<Severity, string> = {
   LOW: 'bg-yellow-200 text-black',

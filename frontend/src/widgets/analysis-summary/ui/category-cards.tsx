@@ -6,7 +6,10 @@ import {
   type Language,
 } from '@/entities/analysis';
 
-type Props = { result: AnalysisResult; language: Language };
+type Props = {
+  result: Pick<AnalysisResult, 'findings' | 'explanations'>;
+  language: Language;
+};
 
 export function CategoryCards({ result, language }: Props) {
   const t = messages[language];
