@@ -24,3 +24,19 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Nastaliq is tall, so it needs much more line height than Latin text. */
+[lang='ur'] {
+  font-family: 'Noto Nastaliq Urdu', serif;
+  line-height: 2.2;
+}
+
+[lang='ur'] [lang='en'] {
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+}
+
+/* Tailwind's text-size classes set their own line height; override it for Urdu paragraphs. */
+[lang='ur'] p {
+  line-height: 2.2;
+}

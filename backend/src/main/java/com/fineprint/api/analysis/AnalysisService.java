@@ -71,7 +71,8 @@ public class AnalysisService {
         breakdown,
         SCORE_SCALE,
         findings,
-        DISCLAIMER);
+        DISCLAIMER,
+        List.of());
   }
 
   private static Finding toFinding(
