@@ -82,6 +82,7 @@ public final class TextNormalizer {
         && !endsSentence(previousLine)
         && last != ','
         && last != ';'
+        && last != '-' // an unfinished line is wrapped text, not a heading
         && Character.isUpperCase(line.codePointAt(0));
   }
 
