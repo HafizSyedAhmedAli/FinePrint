@@ -24,11 +24,13 @@ type Options = { method?: 'GET' | 'POST'; body?: unknown };
  */
 export async function apiFetch<T = void>(path: string, options: Options = {}): Promise<T> {
   const { method = 'GET', body } = options;
+  // The browser sets the multipart Content-Type (with its boundary) for FormData itself.
+  const isForm = body instanceof FormData;
   const response = await fetch(path, {
     method,
     credentials: 'same-origin',
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: body === undefined || isForm ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
 
   if (!response.ok) {
