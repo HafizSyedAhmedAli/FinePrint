@@ -37,6 +37,7 @@ public class SecurityConfig {
 
   private static final String AUTH_PATH_PREFIX = "/api/v1/auth/";
   private static final String PREVIEW_PATH = "/api/v1/documents/preview";
+  private static final String ANALYSES_PATH = "/api/v1/analyses";
 
   @Bean
   SecurityFilterChain securityFilterChain(
@@ -56,7 +57,7 @@ public class SecurityConfig {
                         "/api/v1/auth/refresh",
                         "/api/v1/auth/logout")
                     .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/v1/documents/preview")
+                    .requestMatchers(HttpMethod.POST, PREVIEW_PATH, ANALYSES_PATH)
                     .permitAll()
                     .requestMatchers("/api/v1/admin/**")
                     .hasRole("ADMIN")
@@ -77,7 +78,9 @@ public class SecurityConfig {
    */
   private static String resolveAccessCookie(HttpServletRequest request) {
     String path = request.getRequestURI();
-    if (path.startsWith(AUTH_PATH_PREFIX) || path.equals(PREVIEW_PATH)) {
+    if (path.startsWith(AUTH_PATH_PREFIX)
+        || path.equals(PREVIEW_PATH)
+        || path.equals(ANALYSES_PATH)) {
       return null;
     }
     Cookie[] cookies = request.getCookies();
