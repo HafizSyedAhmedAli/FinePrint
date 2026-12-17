@@ -1,5 +1,6 @@
 package com.fineprint.api.analysis;
 
+import com.fineprint.api.explanation.Explanation;
 import com.fineprint.api.ingestion.SourceType;
 import com.fineprint.api.scoring.ScoreBreakdown;
 import java.util.List;
@@ -19,4 +20,22 @@ public record AnalysisResult(
     ScoreBreakdown scoreBreakdown,
     String scoreScale,
     List<Finding> findings,
-    String disclaimer) {}
+    String disclaimer,
+    List<Explanation> explanations) {
+
+  public AnalysisResult withExplanations(List<Explanation> added) {
+    return new AnalysisResult(
+        sourceType,
+        textHash,
+        pageCount,
+        text,
+        classifier,
+        rulesetVersion,
+        score,
+        scoreBreakdown,
+        scoreScale,
+        findings,
+        disclaimer,
+        added);
+  }
+}

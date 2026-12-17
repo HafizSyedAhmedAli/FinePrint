@@ -1,10 +1,9 @@
+import { SEVERITY_RANK as RANK } from '../model/severity';
 import type { Finding, Severity } from '../model/types';
 
 export type Segment = { text: string; severity: Severity | null };
 
 type Span = Pick<Finding, 'evidenceStart' | 'evidenceEnd' | 'severity'>;
-
-const RANK: Record<Severity, number> = { LOW: 1, MEDIUM: 2, HIGH: 3 };
 
 /** Cuts the text at every evidence boundary; each piece gets the worst severity covering it. */
 export function splitByEvidence(text: string, findings: Span[]): Segment[] {
