@@ -1,0 +1,140 @@
+import type { Category, Language, Severity } from './types';
+import type { ScoreLabel } from './score-label';
+
+type Messages = {
+  riskScore: string;
+  scale: string;
+  scoreLabel: Record<ScoreLabel, string>;
+  category: Record<Category, string>;
+  severity: Record<Severity, string>;
+  severityHeading: string;
+  notFound: string;
+  nothingFound: string;
+  why: string;
+  protections: string;
+  repeat: string;
+  documentText: string;
+  standIn: string;
+  unreviewed: string;
+  disclaimer: string;
+  /** Keyed by the reason and safeguard codes the severity rules return. */
+  codes: Record<string, string>;
+};
+
+const en: Messages = {
+  riskScore: 'Risk score',
+  scale: '1 = lowest risk, 10 = highest risk',
+  scoreLabel: { 'Low risk': 'Low risk', 'Medium risk': 'Medium risk', 'High risk': 'High risk' },
+  category: {
+    AUTO_RENEWAL: 'Auto-renewal',
+    CANCELLATION: 'Cancellation',
+    PRICE_CHANGES: 'Price changes',
+    DATA_SHARING: 'Data sharing',
+    ARBITRATION: 'Arbitration',
+    LIABILITY: 'Liability',
+  },
+  severity: { LOW: 'low', MEDIUM: 'medium', HIGH: 'high' },
+  severityHeading: 'Severity',
+  notFound: 'Not found by these checks.',
+  nothingFound: 'No risky clauses were found by these checks.',
+  why: 'Why',
+  protections: 'Protections found',
+  repeat: 'Repeat: not counted in the score.',
+  documentText: 'Your document',
+  standIn: 'Categories come from a keyword stand-in, not a trained model.',
+  unreviewed: 'These explanations have not yet been reviewed by a person.',
+  disclaimer: 'FinePrint is a consumer-awareness tool and does not give legal advice.',
+  codes: {
+    NO_AUTO_RENEWAL: 'Says it does not renew automatically',
+    AUTO_RENEWS: 'Renews automatically',
+    NO_CANCELLATION_TERMS: 'No cancellation terms found',
+    RENEWAL_REMINDER: 'Reminder before renewal',
+    LONG_NOTICE_PERIOD: 'Notice period of 30 days or more',
+    CANCELLATION_FEE: 'Fee or no refund',
+    RESTRICTED_CANCELLATION_CHANNEL: 'Limited ways to cancel',
+    FREE_CANCELLATION: 'Free cancellation',
+    UNILATERAL_PRICE_CHANGE: 'Company can change the price on its own',
+    PRICE_MAY_CHANGE: 'Price may change',
+    ADVANCE_NOTICE: 'Advance notice',
+    RIGHT_TO_CANCEL: 'You may cancel',
+    SELLS_DATA: 'Sells or rents data',
+    SHARES_WITH_THIRD_PARTIES: 'Shares with third parties',
+    SHARES_WITH_AFFILIATES: 'Shares with partners or affiliates',
+    NO_SHARING_STATED: 'Says data is not shared',
+    DATA_MENTIONED: 'Data is mentioned',
+    CONSENT_REQUIRED: 'Your consent is required',
+    OPT_OUT_AVAILABLE: 'You can opt out',
+    BINDING_ARBITRATION: 'Binding arbitration',
+    WAIVES_CLASS_OR_JURY: 'Gives up class action or jury trial',
+    ARBITRATION_MENTIONED: 'Arbitration is mentioned',
+    OPT_OUT_OR_SMALL_CLAIMS: 'Opt-out or small claims court allowed',
+    INDEMNITY: 'You cover the company’s costs',
+    WAIVES_NEGLIGENCE: 'Covers the company’s negligence',
+    EXCLUDES_LIABILITY: 'Excludes liability',
+    LIABILITY_CAP: 'Liability is capped',
+    AS_IS: 'Provided as is, without warranty',
+    LIABILITY_MENTIONED: 'Liability is mentioned',
+    CARVE_OUT: 'Some exceptions protect you',
+    MUTUAL: 'Applies to both sides',
+  },
+};
+
+const ur: Messages = {
+  riskScore: 'خطرے کا اسکور',
+  scale: '1 = سب سے کم خطرہ، 10 = سب سے زیادہ خطرہ',
+  scoreLabel: { 'Low risk': 'کم خطرہ', 'Medium risk': 'درمیانہ خطرہ', 'High risk': 'زیادہ خطرہ' },
+  category: {
+    AUTO_RENEWAL: 'خودکار تجدید',
+    CANCELLATION: 'منسوخی',
+    PRICE_CHANGES: 'قیمت میں تبدیلی',
+    DATA_SHARING: 'ڈیٹا شیئرنگ',
+    ARBITRATION: 'ثالثی',
+    LIABILITY: 'ذمہ داری',
+  },
+  severity: { LOW: 'کم', MEDIUM: 'درمیانی', HIGH: 'زیادہ' },
+  severityHeading: 'شدت',
+  notFound: 'ان جانچوں میں نہیں ملا۔',
+  nothingFound: 'ان جانچوں میں کوئی خطرناک شق نہیں ملی۔',
+  why: 'وجہ',
+  protections: 'موجود تحفظات',
+  repeat: 'دہرائی گئی: اسکور میں شامل نہیں۔',
+  documentText: 'آپ کی دستاویز',
+  standIn: 'اقسام مخصوص الفاظ تلاش کر کے طے کی گئی ہیں، کسی تربیت یافتہ ماڈل سے نہیں۔',
+  unreviewed: 'ان وضاحتوں کی ابھی کسی انسان نے نظرِ ثانی نہیں کی۔',
+  disclaimer: 'FinePrint صارفین کی آگاہی کا ایک ٹول ہے اور قانونی مشورہ نہیں دیتا۔',
+  codes: {
+    NO_AUTO_RENEWAL: 'لکھا ہے کہ خودکار تجدید نہیں ہوتی',
+    AUTO_RENEWS: 'خودکار تجدید ہوتی ہے',
+    NO_CANCELLATION_TERMS: 'منسوخی کی شرائط نہیں ملیں',
+    RENEWAL_REMINDER: 'تجدید سے پہلے یاد دہانی',
+    LONG_NOTICE_PERIOD: '30 دن یا زیادہ کی پیشگی اطلاع',
+    CANCELLATION_FEE: 'فیس، یا رقم واپس نہیں ہوگی',
+    RESTRICTED_CANCELLATION_CHANNEL: 'منسوخی کے محدود طریقے',
+    FREE_CANCELLATION: 'مفت منسوخی',
+    UNILATERAL_PRICE_CHANGE: 'کمپنی خود قیمت بدل سکتی ہے',
+    PRICE_MAY_CHANGE: 'قیمت بدل سکتی ہے',
+    ADVANCE_NOTICE: 'پیشگی اطلاع',
+    RIGHT_TO_CANCEL: 'آپ منسوخ کر سکتے ہیں',
+    SELLS_DATA: 'ڈیٹا فروخت یا کرائے پر دیا جاتا ہے',
+    SHARES_WITH_THIRD_PARTIES: 'تیسرے فریق کے ساتھ شیئرنگ',
+    SHARES_WITH_AFFILIATES: 'شراکت داروں کے ساتھ شیئرنگ',
+    NO_SHARING_STATED: 'لکھا ہے کہ ڈیٹا شیئر نہیں ہوتا',
+    DATA_MENTIONED: 'ڈیٹا کا ذکر ہے',
+    CONSENT_REQUIRED: 'آپ کی اجازت ضروری ہے',
+    OPT_OUT_AVAILABLE: 'آپ انکار کر سکتے ہیں',
+    BINDING_ARBITRATION: 'لازمی ثالثی',
+    WAIVES_CLASS_OR_JURY: 'اجتماعی مقدمے یا جیوری کے حق سے دستبرداری',
+    ARBITRATION_MENTIONED: 'ثالثی کا ذکر ہے',
+    OPT_OUT_OR_SMALL_CLAIMS: 'انکار یا چھوٹے دعووں کی عدالت کی اجازت',
+    INDEMNITY: 'کمپنی کے اخراجات آپ کے ذمے',
+    WAIVES_NEGLIGENCE: 'کمپنی کی غفلت بھی شامل ہے',
+    EXCLUDES_LIABILITY: 'ذمہ داری سے انکار',
+    LIABILITY_CAP: 'ذمہ داری کی حد مقرر ہے',
+    AS_IS: 'کسی ضمانت کے بغیر فراہمی',
+    LIABILITY_MENTIONED: 'ذمہ داری کا ذکر ہے',
+    CARVE_OUT: 'کچھ استثنا آپ کو تحفظ دیتے ہیں',
+    MUTUAL: 'دونوں فریقوں پر لاگو',
+  },
+};
+
+export const messages: Record<Language, Messages> = { en, ur };

@@ -44,7 +44,11 @@ class AnalysisControllerIT {
         .andExpect(jsonPath("$.findings[0].reasons").isArray())
         .andExpect(jsonPath("$.classifier.trainedModel").value(false))
         .andExpect(jsonPath("$.rulesetVersion").value("rules-1"))
-        .andExpect(jsonPath("$.disclaimer").isString());
+        .andExpect(jsonPath("$.disclaimer").isString())
+        .andExpect(jsonPath("$.explanations.length()").value(3))
+        .andExpect(jsonPath("$.explanations[0].textEn").isNotEmpty())
+        .andExpect(jsonPath("$.explanations[0].textUr").isNotEmpty())
+        .andExpect(jsonPath("$.explanations[0].reviewed").value(false));
   }
 
   @Test

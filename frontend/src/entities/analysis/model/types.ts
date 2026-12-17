@@ -24,4 +24,15 @@ export type AnalysisResult = {
   scoreScale: string;
   findings: Finding[];
   disclaimer: string;
+  explanations: Explanation[];
 };
+
+export type Explanation = {
+  category: Category;
+  severity: Severity;
+  textEn: string;
+  textUr: string;
+  reviewed: boolean;
+};
+
+export type Language = 'en' | 'ur';

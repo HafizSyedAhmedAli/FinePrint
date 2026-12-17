@@ -1,6 +1,8 @@
 package com.fineprint.api.analysis;
 
+import com.fineprint.api.explanation.ExplanationService;
 import com.fineprint.api.ingestion.DocumentController.TextRequest;
+import com.fineprint.api.ingestion.IngestedDocument;
 import com.fineprint.api.ingestion.IngestionService;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
@@ -23,18 +25,27 @@ public class AnalysisController {
   private final IngestionService ingestion;
   private final AnalysisService analysis;
 
-  public AnalysisController(IngestionService ingestion, AnalysisService analysis) {
+  private final ExplanationService explanations;
+
+  public AnalysisController(
+      IngestionService ingestion, AnalysisService analysis, ExplanationService explanations) {
     this.ingestion = ingestion;
     this.analysis = analysis;
+    this.explanations = explanations;
   }
 
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   public AnalysisResult analyzeFile(@RequestParam("file") MultipartFile file) {
-    return analysis.analyze(ingestion.fromFile(file));
+    return explain(ingestion.fromFile(file));
   }
 
   @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
   public AnalysisResult analyzeText(@Valid @RequestBody TextRequest request) {
-    return analysis.analyze(ingestion.fromText(request.text()));
+    return explain(ingestion.fromText(request.text()));
+  }
+
+  private AnalysisResult explain(IngestedDocument document) {
+    AnalysisResult result = analysis.analyze(document);
+    return result.withExplanations(explanations.forFindings(result.findings()));
   }
 }
