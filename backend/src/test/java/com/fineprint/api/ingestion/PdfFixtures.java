@@ -15,14 +15,14 @@ import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 /**
  * Builds small PDFs for tests. Only plain ASCII text is supported (the standard Helvetica font).
  */
-final class PdfFixtures {
+public final class PdfFixtures {
 
   private static final int LINE_WIDTH = 85;
 
   private PdfFixtures() {}
 
   /** One page per argument. Each text line is wrapped at 85 characters, like a real PDF. */
-  static byte[] pdf(String... pages) {
+  public static byte[] pdf(String... pages) {
     try (PDDocument document = new PDDocument()) {
       PDType1Font font = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
       for (String text : pages) {
