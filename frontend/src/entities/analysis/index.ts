@@ -11,3 +11,5 @@ export type {
   Language,
   Severity,
 } from './model/types';
+export { deleteMyData, deleteSaved, getSaved, listSaved, saveAnalysis } from './api/library';
+export type { LibraryPage, SavedDetail, SavedSummary, SourceType } from './model/library';

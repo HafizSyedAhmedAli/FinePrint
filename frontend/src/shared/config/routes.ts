@@ -3,4 +3,5 @@ export const routes = {
   login: '/login',
   register: '/register',
   analyze: '/analyze',
+  library: '/library',
 } as const;

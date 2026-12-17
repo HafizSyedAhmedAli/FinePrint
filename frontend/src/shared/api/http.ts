@@ -16,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { method?: 'GET' | 'POST'; body?: unknown };
+type Options = { method?: 'GET' | 'POST' | 'DELETE'; body?: unknown };
 
 /**
  * Calls the backend through the Next.js /api proxy. Cookies travel automatically because the

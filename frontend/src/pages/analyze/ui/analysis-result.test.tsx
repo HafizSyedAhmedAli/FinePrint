@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { AnalysisResultView } from './analysis-result';
 
 const result = {
+  sourceType: 'TEXT' as const,
   text: 'Intro. It renews automatically.',
   classifier: { name: 'keyword-standin', version: '1', trainedModel: false },
   rulesetVersion: 'rules-1',
