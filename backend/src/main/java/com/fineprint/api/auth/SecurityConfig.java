@@ -36,6 +36,7 @@ import org.springframework.util.StringUtils;
 public class SecurityConfig {
 
   private static final String AUTH_PATH_PREFIX = "/api/v1/auth/";
+  private static final String PREVIEW_PATH = "/api/v1/documents/preview";
 
   @Bean
   SecurityFilterChain securityFilterChain(
@@ -55,6 +56,8 @@ public class SecurityConfig {
                         "/api/v1/auth/refresh",
                         "/api/v1/auth/logout")
                     .permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/documents/preview")
+                    .permitAll()
                     .requestMatchers("/api/v1/admin/**")
                     .hasRole("ADMIN")
                     .anyRequest()
@@ -69,10 +72,12 @@ public class SecurityConfig {
 
   /**
    * Reads the access token from its cookie. The auth endpoints are skipped on purpose: otherwise an
-   * expired access cookie would be rejected before /auth/refresh could replace it.
+   * expired access cookie would be rejected before /auth/refresh could replace it. The anonymous
+   * preview endpoint is skipped for the same reason: it does not need to know who is calling.
    */
   private static String resolveAccessCookie(HttpServletRequest request) {
-    if (request.getRequestURI().startsWith(AUTH_PATH_PREFIX)) {
+    String path = request.getRequestURI();
+    if (path.startsWith(AUTH_PATH_PREFIX) || path.equals(PREVIEW_PATH)) {
       return null;
     }
     Cookie[] cookies = request.getCookies();
