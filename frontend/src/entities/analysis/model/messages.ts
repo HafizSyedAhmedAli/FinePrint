@@ -17,6 +17,9 @@ type Messages = {
   standIn: string;
   unreviewed: string;
   disclaimer: string;
+  checklistHeading: string;
+  checklistEmpty: string;
+  checklist: Record<Category, string>;
   /** Keyed by the reason and safeguard codes the severity rules return. */
   codes: Record<string, string>;
 };
@@ -44,6 +47,16 @@ const en: Messages = {
   standIn: 'Categories come from a keyword stand-in, not a trained model.',
   unreviewed: 'These explanations have not yet been reviewed by a person.',
   disclaimer: 'FinePrint is a consumer-awareness tool and does not give legal advice.',
+  checklistHeading: 'Checklist',
+  checklistEmpty: 'Nothing to check from these results.',
+  checklist: {
+    AUTO_RENEWAL: 'Put the renewal date in your calendar and decide before it.',
+    CANCELLATION: 'Find out how and when you can cancel, and keep proof that you did.',
+    PRICE_CHANGES: 'Check how you will be told about price changes and whether you can leave.',
+    DATA_SHARING: 'Look for a privacy setting or opt-out for sharing your data.',
+    ARBITRATION: 'Check whether you can opt out of arbitration, and by when.',
+    LIABILITY: 'Keep your own copies of important data; the company may not cover your losses.',
+  },
   codes: {
     NO_AUTO_RENEWAL: 'Says it does not renew automatically',
     AUTO_RENEWS: 'Renews automatically',
@@ -102,6 +115,17 @@ const ur: Messages = {
   standIn: 'اقسام مخصوص الفاظ تلاش کر کے طے کی گئی ہیں، کسی تربیت یافتہ ماڈل سے نہیں۔',
   unreviewed: 'ان وضاحتوں کی ابھی کسی انسان نے نظرِ ثانی نہیں کی۔',
   disclaimer: 'FinePrint صارفین کی آگاہی کا ایک ٹول ہے اور قانونی مشورہ نہیں دیتا۔',
+  checklistHeading: 'چیک لسٹ',
+  checklistEmpty: 'ان نتائج کی بنیاد پر کچھ جانچنے کی ضرورت نہیں۔',
+  checklist: {
+    AUTO_RENEWAL: 'تجدید کی تاریخ اپنے کیلنڈر میں لکھ لیں اور اس سے پہلے فیصلہ کر لیں۔',
+    CANCELLATION: 'معلوم کریں کہ منسوخی کیسے اور کب ہو سکتی ہے، اور منسوخی کا ثبوت محفوظ رکھیں۔',
+    PRICE_CHANGES: 'دیکھیں کہ قیمت بدلنے کی اطلاع آپ کو کیسے ملے گی اور کیا آپ سروس چھوڑ سکتے ہیں۔',
+    DATA_SHARING:
+      'اپنا ڈیٹا شیئر ہونے سے روکنے کی کوئی پرائیویسی سیٹنگ یا انکار کا طریقہ تلاش کریں۔',
+    ARBITRATION: 'دیکھیں کہ کیا آپ ثالثی سے انکار کر سکتے ہیں، اور کس تاریخ تک۔',
+    LIABILITY: 'اہم ڈیٹا کی اپنی نقل رکھیں؛ ہو سکتا ہے کمپنی آپ کے نقصان کی ذمہ داری نہ لے۔',
+  },
   codes: {
     NO_AUTO_RENEWAL: 'لکھا ہے کہ خودکار تجدید نہیں ہوتی',
     AUTO_RENEWS: 'خودکار تجدید ہوتی ہے',

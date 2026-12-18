@@ -129,9 +129,14 @@ export function Library() {
       {open && <SavedView key={open.summary.id} detail={open} />}
 
       {data && data.total > 0 && (
-        <Button type="button" className="self-start" onClick={removeAll}>
-          Delete all my data
-        </Button>
+        <div className="flex flex-wrap items-center gap-4">
+          <a className="underline" href="/api/v1/me/export" download>
+            Export my data
+          </a>
+          <Button type="button" onClick={removeAll}>
+            Delete all my data
+          </Button>
+        </div>
       )}
     </div>
   );

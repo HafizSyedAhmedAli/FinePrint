@@ -20,7 +20,8 @@ import org.springframework.stereotype.Repository;
 public class LibraryRepository {
 
   private static final String SUMMARY =
-      "SELECT id, title, source_type, score, created_at FROM analyses";
+      "SELECT id, title, source_type, score, classifier_version, ruleset_version, created_at "
+          + "FROM analyses";
 
   private final JdbcClient jdbc;
 
@@ -76,6 +77,14 @@ public class LibraryRepository {
         .list();
   }
 
+  /** Everything one user has saved, newest first. Used by the data export. */
+  public List<SavedSummary> listAll(UUID userId) {
+    return jdbc.sql(SUMMARY + " WHERE user_id = ? ORDER BY created_at DESC, id")
+        .param(userId)
+        .query((rs, row) -> summary(rs))
+        .list();
+  }
+
   public long count(UUID userId) {
     return jdbc.sql("SELECT count(*) FROM analyses WHERE user_id = ?")
         .param(userId)
@@ -126,6 +135,8 @@ public class LibraryRepository {
         rs.getString("title"),
         SourceType.valueOf(rs.getString("source_type")),
         rs.getInt("score"),
+        rs.getString("classifier_version"),
+        rs.getString("ruleset_version"),
         rs.getObject("created_at", OffsetDateTime.class).toInstant());
   }
 

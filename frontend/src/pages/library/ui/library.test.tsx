@@ -17,6 +17,8 @@ const item = {
   title: 'Netflix terms',
   sourceType: 'TEXT',
   score: 7,
+  classifierVersion: 'keyword-standin-1',
+  rulesetVersion: 'rules-1',
   createdAt: '2026-12-18T00:00:00Z',
 };
 const onePage = { items: [item], page: 0, size: 10, total: 1 };
@@ -49,6 +51,14 @@ describe('Library', () => {
     await userEvent.click(button);
     expect(api.deleteSaved).toHaveBeenCalledWith('1');
     confirm.mockRestore();
+  });
+
+  it('links to the data export', async () => {
+    render(<Library />);
+    expect(await screen.findByRole('link', { name: 'Export my data' })).toHaveAttribute(
+      'href',
+      '/api/v1/me/export',
+    );
   });
 
   it('can delete everything', async () => {
