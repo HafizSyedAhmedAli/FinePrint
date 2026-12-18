@@ -7,6 +7,8 @@ export type SavedSummary = {
   title: string;
   sourceType: SourceType;
   score: number;
+  classifierVersion: string;
+  rulesetVersion: string;
   createdAt: string;
 };
 
@@ -17,3 +19,7 @@ export type SavedDetail = {
   findings: Finding[];
   explanations: Explanation[];
 };
+
+/** The keyword stand-in is not a trained model, and every result must say so. */
+export const isStandIn = (classifierVersion: string) =>
+  classifierVersion.startsWith('keyword-standin');

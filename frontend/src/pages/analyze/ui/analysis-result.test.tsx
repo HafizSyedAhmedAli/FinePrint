@@ -58,6 +58,13 @@ describe('AnalysisResultView', () => {
     expect(container.querySelector('mark')!.parentElement).toHaveAttribute('dir', 'ltr');
   });
 
+  it('still renders when the server sends no explanations', () => {
+    const old: Partial<typeof result> = { ...result };
+    delete old.explanations;
+    render(<AnalysisResultView result={old as never} />);
+    expect(screen.getByRole('heading', { name: 'Auto-renewal' })).toBeInTheDocument();
+  });
+
   it('says when nothing was found', () => {
     render(<AnalysisResultView result={{ ...result, score: 1, findings: [], explanations: [] }} />);
     expect(screen.getByText(/No risky clauses were found/)).toBeInTheDocument();

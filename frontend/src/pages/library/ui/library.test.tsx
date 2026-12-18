@@ -51,6 +51,14 @@ describe('Library', () => {
     confirm.mockRestore();
   });
 
+  it('links to the data export', async () => {
+    render(<Library />);
+    expect(await screen.findByRole('link', { name: 'Export my data' })).toHaveAttribute(
+      'href',
+      '/api/v1/me/export',
+    );
+  });
+
   it('can delete everything', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<Library />);

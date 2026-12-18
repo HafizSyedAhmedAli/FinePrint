@@ -9,7 +9,7 @@ import {
   type Severity,
 } from '@/entities/analysis';
 import { LanguageToggle } from '@/features/toggle-language';
-import { CategoryCards, ScoreGauge } from '@/widgets/analysis-summary';
+import { CategoryCards, Checklist, ScoreGauge } from '@/widgets/analysis-summary';
 
 const MARK: Record<Severity, string> = {
   LOW: 'bg-yellow-200 text-black',
@@ -39,10 +39,13 @@ export function AnalysisResultView({ result }: { result: AnalysisResult }) {
           </bdi>
         </p>
       )}
-      {result.explanations.some((e) => !e.reviewed) && <p className="text-sm">{t.unreviewed}</p>}
+      {(result.explanations ?? []).some((e) => !e.reviewed) && (
+        <p className="text-sm">{t.unreviewed}</p>
+      )}
       {result.findings.length === 0 && <p>{t.nothingFound}</p>}
 
       <CategoryCards result={result} language={language} />
+      <Checklist findings={result.findings} language={language} />
 
       <h2 className="font-semibold">{t.documentText}</h2>
       <div

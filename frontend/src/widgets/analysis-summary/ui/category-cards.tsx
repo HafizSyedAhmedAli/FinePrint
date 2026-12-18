@@ -22,7 +22,7 @@ export function CategoryCards({ result, language }: Props) {
       {categories.map((category) => {
         const found = result.findings.filter((f) => f.category === category);
         const severity = worstSeverity(found);
-        const explanation = result.explanations.find(
+        const explanation = (result.explanations ?? []).find(
           (e) => e.category === category && e.severity === severity,
         );
         const protections = found.flatMap((f) => f.safeguards);

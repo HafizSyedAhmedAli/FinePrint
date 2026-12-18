@@ -25,7 +25,7 @@ public class AnalysisService {
   public static final String RULESET_VERSION = "rules-1";
 
   static final String SCORE_SCALE = "1 = lowest risk, 10 = highest risk";
-  static final String DISCLAIMER =
+  public static final String DISCLAIMER =
       "FinePrint is a consumer-awareness tool and does not give legal advice.";
 
   /** Best finding of a category first: more severe, then more confident, then earlier. */
