@@ -21,5 +21,5 @@ export type SavedDetail = {
 };
 
 /** The keyword stand-in is not a trained model, and every result must say so. */
-export const isStandIn = (classifierVersion: string) =>
-  classifierVersion.startsWith('keyword-standin');
+export const isStandIn = (classifierVersion?: string) =>
+  !classifierVersion || classifierVersion.startsWith('keyword-standin');
