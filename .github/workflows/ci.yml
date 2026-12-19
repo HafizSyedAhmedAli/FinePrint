@@ -13,10 +13,6 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # `prepare: husky` runs on install; git hooks make no sense on a CI runner.
-  HUSKY: '0'
-
 jobs:
   # Job names are the status-check names the `protect-main` ruleset requires. Do not rename them.
   format:
