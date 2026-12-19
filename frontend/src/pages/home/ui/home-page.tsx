@@ -1,11 +1,29 @@
+import { BilingualSupport } from './bilingual-support';
+import { Faq } from './faq';
+import { FactsStrip } from './facts-strip';
+import { FinalCta } from './final-cta';
+import { Hero } from './hero';
+import { HowItWorks } from './how-it-works';
+import { Backdrop } from './illustrations';
+import { RiskCategories } from './risk-categories';
+import { SiteFooter } from './site-footer';
+import { SiteHeader } from './site-header';
+
 export function HomePage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center gap-4 p-8 text-center">
-      <h1 className="text-4xl font-bold">FinePrint</h1>
-      <p className="text-lg">Find and understand the risky clauses in your contracts.</p>
-      <p className="text-sm text-neutral-600">
-        FinePrint is a consumer-awareness tool and does not give legal advice.
-      </p>
-    </main>
+    <div className="fp-page">
+      <Backdrop />
+      <SiteHeader />
+      <main>
+        <Hero />
+        <HowItWorks />
+        <RiskCategories />
+        <BilingualSupport />
+        <FactsStrip />
+        <Faq />
+        <FinalCta />
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

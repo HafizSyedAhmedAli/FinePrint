@@ -10,6 +10,12 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Home page palette */
+  --color-ink: #04110e;
+  --color-mint: #1fe0a0;
+  --color-mint-soft: #6df0c4;
+  --color-mint-deep: #0a5c43;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -39,4 +45,247 @@ body {
 /* Tailwind's text-size classes set their own line height; override it for Urdu paragraphs. */
 [lang='ur'] p {
   line-height: 2.2;
+}
+
+/* ------------------------------------------------------------------ */
+/* Home page                                                          */
+/* ------------------------------------------------------------------ */
+.fp-page {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: #fff;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  background-color: #031511;
+  background-image:
+    radial-gradient(60% 40% at 85% 2%, rgb(16 185 129 / 0.32), transparent 70%),
+    radial-gradient(45% 30% at 0% 38%, rgb(16 185 129 / 0.16), transparent 70%),
+    radial-gradient(50% 30% at 100% 62%, rgb(16 185 129 / 0.16), transparent 70%),
+    radial-gradient(60% 25% at 50% 100%, rgb(16 185 129 / 0.22), transparent 70%),
+    linear-gradient(180deg, #04201a 0%, #031511 28%, #02100d 100%);
+}
+.fp-page > * {
+  position: relative;
+  z-index: 1;
+}
+.fp-page > .fp-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* glass panel with a soft gradient edge */
+.fp-glass {
+  position: relative;
+  border-radius: 1rem;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 0 0 1px rgb(52 211 153 / 0.22),
+    0 24px 60px -30px rgb(0 0 0 / 0.8);
+}
+.fp-glow {
+  box-shadow:
+    inset 0 0 0 1px rgb(52 211 153 / 0.35),
+    0 0 70px -18px rgb(16 231 160 / 0.45),
+    0 30px 60px -30px rgb(0 0 0 / 0.9);
+}
+
+.fp-grad-text {
+  background: linear-gradient(95deg, #34f5b4 0%, #12d391 55%, #0fbf86 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.fp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+.fp-btn-primary {
+  color: #03140f;
+  background: linear-gradient(180deg, #3df5b5, #14d393);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.25) inset,
+    0 10px 30px -8px rgb(16 231 160 / 0.7);
+}
+.fp-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.35) inset,
+    0 16px 40px -8px rgb(16 231 160 / 0.9);
+}
+.fp-btn-ghost {
+  border: 1px solid rgb(255 255 255 / 0.28);
+  background: rgb(255 255 255 / 0.04);
+}
+.fp-btn-ghost:hover {
+  border-color: #34f5b4;
+  color: #34f5b4;
+  transform: translateY(-2px);
+}
+.fp-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+.fp-btn:hover .fp-arrow {
+  transform: translateX(4px);
+}
+
+.fp-card {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.fp-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 0 0 1px rgb(52 245 180 / 0.55),
+    0 18px 44px -14px rgb(16 231 160 / 0.4);
+}
+
+.fp-title-lines {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+.fp-title-lines::before,
+.fp-title-lines::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  max-width: 14rem;
+  background: linear-gradient(90deg, transparent, rgb(52 245 180 / 0.7));
+}
+.fp-title-lines::after {
+  transform: scaleX(-1);
+}
+
+/* ---- motion ---- */
+@keyframes fp-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-14px) rotate(var(--r, 0deg));
+  }
+}
+@keyframes fp-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes fp-draw {
+  from {
+    stroke-dasharray: 0 100;
+  }
+  to {
+    stroke-dasharray: 70 100;
+  }
+}
+@keyframes fp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fp-shine {
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+@keyframes fp-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes fp-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.fp-float {
+  animation: fp-float 7s ease-in-out infinite;
+}
+.fp-pulse {
+  animation: fp-pulse 5s ease-in-out infinite;
+}
+.fp-gauge-arc {
+  stroke-dasharray: 70 100;
+  animation: fp-draw 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s both;
+}
+.fp-rise {
+  animation: fp-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.fp-dash-flow {
+  animation: fp-dash 1.4s linear infinite;
+}
+.fp-orbit {
+  transform-origin: center;
+  animation: fp-orbit 24s linear infinite;
+}
+.fp-shine {
+  position: relative;
+  overflow: hidden;
+}
+.fp-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
+  animation: fp-shine 4.5s ease-in-out 1.5s infinite;
+}
+@supports (animation-timeline: view()) {
+  .fp-reveal {
+    animation: fp-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-float,
+  .fp-pulse,
+  .fp-rise,
+  .fp-reveal,
+  .fp-dash-flow,
+  .fp-orbit,
+  .fp-shine::after,
+  .fp-gauge-arc {
+    animation: none !important;
+  }
+}
+
+details.fp-faq > summary::-webkit-details-marker {
+  display: none;
 }

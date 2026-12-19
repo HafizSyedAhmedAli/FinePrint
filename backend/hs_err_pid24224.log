@@ -1,0 +1,263 @@
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (mmap) failed to map 268435456 bytes. Error detail: G1 virtual space
+# Possible reasons:
+#   The system is out of physical RAM or swap space
+#   This process is running with CompressedOops enabled, and the Java Heap may be blocking the growth of the native heap
+# Possible solutions:
+#   Reduce memory load on the system
+#   Increase physical memory or swap space
+#   Check if swap backing store is full
+#   Decrease Java heap size (-Xmx/-Xms)
+#   Decrease number of Java threads
+#   Decrease Java thread stack sizes (-Xss)
+#   Set larger code cache with -XX:ReservedCodeCacheSize=
+#   JVM is running with Zero Based Compressed Oops mode in which the Java heap is
+#     placed in the first 32GB address space. The Java Heap base address is the
+#     maximum limit for the native heap growth. Please use -XX:HeapBaseMinAddress
+#     to set the Java Heap base and to place the Java Heap above 32GB virtual address.
+# This output file may be truncated or incomplete.
+#
+#  Out of Memory Error (os_windows.cpp:3735), pid=24224, tid=5964
+#
+# JRE version:  (21.0.13+1) (build )
+# Java VM: OpenJDK 64-Bit Server VM (21.0.13.0.2+1-LTS, mixed mode, sharing, tiered, compressed oops, compressed class ptrs, g1 gc, windows-amd64)
+# No core dump will be written. Minidumps are not enabled by default on client versions of Windows
+#
+
+---------------  S U M M A R Y ------------
+
+Command Line: -Dnet.bytebuddy.agent.attacher.dump= net.bytebuddy.agent.Attacher com.sun.tools.attach.VirtualMachine 2868 C:\Users\DELL E7490\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar false 
+
+Host: Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz, 8 cores, 15G,  Windows 11 , 64 bit Build 26100 (10.0.26100.10248)
+Time: Fri Dec 18 19:11:01 2026 Pakistan Standard Time elapsed time: 0.071181 seconds (0d 0h 0m 0s)
+
+---------------  T H R E A D  ---------------
+
+Current thread (0x000001ecc616b920):  JavaThread "Unknown thread" [_thread_in_vm, id=5964, stack(0x000000c8d1800000,0x000000c8d1900000) (1024K)]
+
+Stack: [0x000000c8d1800000,0x000000c8d1900000]
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+V  [jvm.dll+0x6e5109]  (no source info available)
+V  [jvm.dll+0x8d29ab]  (no source info available)
+V  [jvm.dll+0x8d4f3d]  (no source info available)
+V  [jvm.dll+0x8d5613]  (no source info available)
+V  [jvm.dll+0x28b856]  (no source info available)
+V  [jvm.dll+0x6e45b5]  (no source info available)
+V  [jvm.dll+0x6d806a]  (no source info available)
+V  [jvm.dll+0x368b2e]  (no source info available)
+V  [jvm.dll+0x3709fb]  (no source info available)
+V  [jvm.dll+0x3c2509]  (no source info available)
+V  [jvm.dll+0x3c27ab]  (no source info available)
+V  [jvm.dll+0x33c127]  (no source info available)
+V  [jvm.dll+0x33cc71]  (no source info available)
+V  [jvm.dll+0x89cede]  (no source info available)
+V  [jvm.dll+0x3cf461]  (no source info available)
+V  [jvm.dll+0x885d1c]  (no source info available)
+V  [jvm.dll+0x463071]  (no source info available)
+V  [jvm.dll+0x464cb1]  (no source info available)
+C  [jli.dll+0x52f8]  (no source info available)
+C  [ucrtbase.dll+0x2cd30]  (no source info available)
+C  [KERNEL32.DLL+0x2dda7]  (no source info available)
+C  [ntdll.dll+0xc9c6c]  (no source info available)
+
+
+---------------  P R O C E S S  ---------------
+
+Threads class SMR info:
+_java_thread_list=0x00007ff84aa7b588, length=0, elements={
+}
+
+Java Threads: ( => current thread )
+Total: 0
+
+Other Threads:
+  0x000001ecc61c96c0 WorkerThread "GC Thread#0"                     [id=17668, stack(0x000000c8d1900000,0x000000c8d1a00000) (1024K)]
+  0x000001ecc61db250 ConcurrentGCThread "G1 Main Marker"            [id=2768, stack(0x000000c8d1a00000,0x000000c8d1b00000) (1024K)]
+  0x000001ecc61dd510 WorkerThread "G1 Conc#0"                       [id=2828, stack(0x000000c8d1b00000,0x000000c8d1c00000) (1024K)]
+
+[error occurred during error reporting (printing all threads), id 0xc0000005, EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x00007ff84a15ee77]
+VM state: not at safepoint (not fully initialized)
+
+VM Mutex/Monitor currently owned by a thread:  ([mutex/lock_event])
+[0x00007ff84aaf0270] Heap_lock - owner thread: 0x000001ecc616b920
+
+Heap address: 0x0000000701e00000, size: 4066 MB, Compressed Oops mode: Zero based, Oop shift amount: 3
+
+CDS archive(s) mapped at: [0x0000000000000000-0x0000000000000000-0x0000000000000000), size 0, SharedBaseAddress: 0x0000000800000000, ArchiveRelocationMode: 1.
+Narrow klass base: 0x0000000000000000, Narrow klass shift: 0, Narrow klass range: 0x0
+
+GC Precious Log:
+ CardTable entry size: 512
+ Card Set container configuration: InlinePtr #cards 4 size 8 Array Of Cards #cards 16 size 48 Howl #buckets 8 coarsen threshold 3686 Howl Bitmap #cards 512 size 80 coarsen threshold 460 Card regions per heap region 1 cards per card region 4096
+
+Heap:
+ garbage-first heap   total 0K, used 0K [0x0000000701e00000, 0x0000000800000000)
+  region size 2048K, 0 young (0K), 0 survivors (0K)
+
+[error occurred during error reporting (printing heap information), id 0xc0000005, EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x00007ff84a552099]
+GC Heap History (0 events):
+No events
+
+Dll operation events (2 events):
+Event: 0.020 Attempting to load shared library C:\Users\DELL E7490\.jdks\ms-21.0.13.0.2\bin\java.dll
+Event: 0.020 Loaded shared library C:\Users\DELL E7490\.jdks\ms-21.0.13.0.2\bin\java.dll
+
+Deoptimization events (0 events):
+No events
+
+Classes loaded (0 events):
+No events
+
+Classes unloaded (0 events):
+No events
+
+Classes redefined (0 events):
+No events
+
+Internal exceptions (0 events):
+No events
+
+ZGC Phase Switch (0 events):
+No events
+
+VM Operations (0 events):
+No events
+
+Memory protections (0 events):
+No events
+
+Nmethod flushes (0 events):
+No events
+
+Events (0 events):
+No events
+
+
+Dynamic libraries:
+0x00007ff6b1470000 - 0x00007ff6b147e000 	C:\Users\DELL E7490\.jdks\ms-21.0.13.0.2\bin\java.exe
+0x00007ff8b9e70000 - 0x00007ff8ba0dc000 	C:\WINDOWS\SYSTEM32\ntdll.dll
+0x00007ff8b9ab0000 - 0x00007ff8b9b7b000 	C:\WINDOWS\System32\KERNEL32.DLL
+0x00007ff8b7440000 - 0x00007ff8b7847000 	C:\WINDOWS\System32\KERNELBASE.dll
+0x00007ff8b7190000 - 0x00007ff8b72dc000 	C:\WINDOWS\System32\ucrtbase.dll
+0x00007ff8ae730000 - 0x00007ff8ae74e000 	C:\Users\DELL E7490\.jdks\ms-21.0.13.0.2\bin\VCRUNTIME140.dll
+0x00007ff8ac680000 - 0x00007ff8ac698000 	C:\Users\DELL E7490\.jdks\ms-21.0.13.0.2\bin\jli.dll
+0x00007ff8b9350000 - 0x00007ff8b952f000 	C:\WINDOWS\System32\USER32.dll
+0x00007ff89f5f0000 - 0x00007ff89f881000 	C:\WINDOWS\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.26100.10248_none_ea67dd6de0a52d58\COMCTL32.dll
+0x00007ff8b6ff0000 - 0x00007ff8b7017000 	C:\WINDOWS\System32\win32u.dll
+0x00007ff8b9cf0000 - 0x00007ff8b9d99000 	C:\WINDOWS\System32\msvcrt.dll
+0x00007ff8b7c90000 - 0x00007ff8b7cbb000 	C:\WINDOWS\System32\GDI32.dll
+0x00007ff8b79e0000 - 0x00007ff8b7b09000 	C:\WINDOWS\System32\gdi32full.dll
+0x00007ff8b70e0000 - 0x00007ff8b7183000 	C:\WINDOWS\System32\msvcp_win.dll
+0x00007ff8b80b0000 - 0x00007ff8b80e1000 	C:\WINDOWS\System32\IMM32.DLL
+0x00007ff8ae720000 - 0x00007ff8ae72c000 	C:\Users\DELL E7490\.jdks\ms-21.0.13.0.2\bin\vcruntime140_1.dll
+0x00007ff8ac5f0000 - 0x00007ff8ac679000 	C:\Users\DELL E7490\.jdks\ms-21.0.13.0.2\bin\msvcp140.dll
+0x00007ff849e10000 - 0x00007ff84abd3000 	C:\Users\DELL E7490\.jdks\ms-21.0.13.0.2\bin\server\jvm.dll
+0x00007ff8b8770000 - 0x00007ff8b882c000 	C:\WINDOWS\System32\ADVAPI32.dll
+0x00007ff8b80f0000 - 0x00007ff8b8198000 	C:\WINDOWS\System32\sechost.dll
+0x00007ff8b8840000 - 0x00007ff8b8958000 	C:\WINDOWS\System32\RPCRT4.dll
+0x00007ff8b9c40000 - 0x00007ff8b9cc0000 	C:\WINDOWS\System32\WS2_32.dll
+0x00007ff8b6e60000 - 0x00007ff8b6ebe000 	C:\WINDOWS\SYSTEM32\POWRPROF.dll
+0x00007ff89f420000 - 0x00007ff89f456000 	C:\WINDOWS\SYSTEM32\WINMM.dll
+0x00007ff8a4110000 - 0x00007ff8a411b000 	C:\WINDOWS\SYSTEM32\VERSION.dll
+0x00007ff8b6e40000 - 0x00007ff8b6e55000 	C:\WINDOWS\SYSTEM32\UMPDC.dll
+0x00007ff8b5c40000 - 0x00007ff8b5c5b000 	C:\WINDOWS\SYSTEM32\kernel.appcore.dll
+0x00007ff8ae6d0000 - 0x00007ff8ae6da000 	C:\Users\DELL E7490\.jdks\ms-21.0.13.0.2\bin\jimage.dll
+0x00007ff8b14b0000 - 0x00007ff8b16fc000 	C:\WINDOWS\SYSTEM32\DBGHELP.DLL
+0x00007ff8b8340000 - 0x00007ff8b86e5000 	C:\WINDOWS\System32\combase.dll
+0x00007ff8b8a60000 - 0x00007ff8b8b3a000 	C:\WINDOWS\System32\OLEAUT32.dll
+0x00007ff89fc20000 - 0x00007ff89fc5b000 	C:\WINDOWS\SYSTEM32\dbgcore.DLL
+0x00007ff8b7020000 - 0x00007ff8b70cc000 	C:\WINDOWS\System32\bcryptPrimitives.dll
+0x00007ff8ac5c0000 - 0x00007ff8ac5e1000 	C:\Users\DELL E7490\.jdks\ms-21.0.13.0.2\bin\java.dll
+
+JVMTI agents: none
+
+dbghelp: loaded successfully - version: 4.0.5 - missing functions: none
+symbol engine: initialized successfully - sym options: 0x614 - pdb path: .;C:\Users\DELL E7490\.jdks\ms-21.0.13.0.2\bin;C:\WINDOWS\SYSTEM32;C:\WINDOWS\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.26100.10248_none_ea67dd6de0a52d58;C:\Users\DELL E7490\.jdks\ms-21.0.13.0.2\bin\server
+
+VM Arguments:
+jvm_args: -Dnet.bytebuddy.agent.attacher.dump= 
+java_command: net.bytebuddy.agent.Attacher com.sun.tools.attach.VirtualMachine 2868 C:\Users\DELL E7490\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar false 
+java_class_path (initial): C:\Users\DELL E7490\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar
+Launcher Type: SUN_STANDARD
+
+[Global flags]
+     intx CICompilerCount                          = 4                                         {product} {ergonomic}
+     uint ConcGCThreads                            = 2                                         {product} {ergonomic}
+     uint G1ConcRefinementThreads                  = 8                                         {product} {ergonomic}
+   size_t G1HeapRegionSize                         = 2097152                                   {product} {ergonomic}
+    uintx GCDrainStackTargetSize                   = 64                                        {product} {ergonomic}
+   size_t InitialHeapSize                          = 268435456                                 {product} {ergonomic}
+   size_t MarkStackSize                            = 4194304                                   {product} {ergonomic}
+   size_t MaxHeapSize                              = 4263510016                                {product} {ergonomic}
+   size_t MinHeapDeltaBytes                        = 2097152                                   {product} {ergonomic}
+   size_t MinHeapSize                              = 8388608                                   {product} {ergonomic}
+    uintx NonNMethodCodeHeapSize                   = 5839372                                {pd product} {ergonomic}
+    uintx NonProfiledCodeHeapSize                  = 122909434                              {pd product} {ergonomic}
+    uintx ProfiledCodeHeapSize                     = 122909434                              {pd product} {ergonomic}
+    uintx ReservedCodeCacheSize                    = 251658240                              {pd product} {ergonomic}
+     bool SegmentedCodeCache                       = true                                      {product} {ergonomic}
+   size_t SoftMaxHeapSize                          = 4263510016                             {manageable} {ergonomic}
+     bool UseCompressedOops                        = true                           {product lp64_product} {ergonomic}
+     bool UseG1GC                                  = true                                      {product} {ergonomic}
+     bool UseLargePagesIndividualAllocation        = false                                  {pd product} {ergonomic}
+
+Logging:
+Log output configuration:
+ #0: stdout all=warning uptime,level,tags foldmultilines=false
+ #1: stderr all=off uptime,level,tags foldmultilines=false
+
+Release file:
+<release file has not been read>
+Environment Variables:
+JAVA_HOME=C:\Users\DELL E7490\.jdks\ms-21.0.13.0.2
+PATH=node_modules\.bin;C:\Program Files\Git\mingw64\libexec\git-core;C:\Program Files\Git\mingw64\bin;C:\Program Files\Git\usr\bin;C:\Users\DELL E7490\bin;C:\Program Files\Common Files\Oracle\Java\javapath;C:\oracle\product\10.2.0\db_1;C:\Oracle_Software\WINDOWS.X64_193000_db_home\bin;C:\PROGRA~2\Rational\RATION~1\nutcroot\bin;C:\PROGRA~2\Rational\RATION~1\nutcroot\bin\x11;C:\PROGRA~2\Rational\RATION~1\nutcroot\mksnt;C:\Program Files (x86)\Common Files\Intel\Shared Libraries\redist\intel64\compiler;C:\Windows\System32;C:\Windows;C:\Windows\System32\wbem;C:\Windows\System32\WindowsPowerShell\v1.0;C:\Windows\System32\OpenSSH;C:\Program Files\Java\jdk-22\bin;C:\Program Files\dotnet;C:\Program Files (x86)\QuickTime\QTSystem;C:\Program Files (x86)\Intel\Intel(R) Management Engine Components\DAL;C:\Program Files\Intel\Intel(R) Management Engine Components\DAL;C:\Program Files\Git\cmd;C:\Program Files\Git\mingw64\bin;C:\Program Files\Git\usr\bin;C:\Program Files (x86)\Rational\common;C:\Program Files (x86)\Rational\ClearQuest;C:\Program Files (x86)\Rational\Rose\toplink;C:\Program Files (x86)\Rational\Rational Test;F:\IntelliJ IDEA Community Edition 2024.2.1\bin;C:\MinGW\bin;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit;C:\Windows\SysWOW64;C:\Oracle_Software\instantclient-basic-nt-21.13.0.0.0dbru\instantclient_21_13;C:\Program Files\MATLAB\R2024b\bin;F:\Oracle21c\homes\OraDB21Home1\network\admin;C:\oracle\product\10.2.0\db_1\bin;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\Binn;C:\Program Files\Microsoft SQL Server\160\Tools\Binn;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn;C:\Program Files\Microsoft SQL Server\160\DTS\Binn;C:\Program Files (x86)\Microsoft SQL Server\160\DTS\Binn;C:\Program Files\Microsoft SQL Server\150\Tools\Binn;C:\Program Files\MySQL\MySQL Server 8.0\bin;C:\Program Files\MongoDB\Server\8.0\bin;E:\stripe_1.32.0_windows_x86_64;E:\ffmpeg-2025-11-27-git-61b034a47c-full_build\ffmpeg-2025-11-27-git-61b034a47c-full_build\bin;C:\Program Files\nodejs;C:\ProgramData\chocolatey\bin;C:\Users\DELL E7490\AppData\Local\pnpm\global\5\node_modules\.bin;C:\Program Files (x86)\sox-14-4-2;C:\Program Files\Warp\bin;C:\Program Files\KeePassXC;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\Red Hat OpenShift Local;C:\Program Files\WSL;C:\Program Files\GitHub CLI;C:\Users\DELL E7490\AppData\Local\Programs\Python\Python314\Scripts;C:\Users\DELL E7490\AppData\Local\Programs\Python\Python314;C:\Users\DELL E7490\.bun\bin;C:\Users\DELL E7490\AppData\Local\Programs\Ollama;C:\Users\DELL E7490\AppData\Local\Programs\Ollama;C:\Users\DELL E7490\AppData\Local\Programs\Microsoft VS Code\bin;F:\IntelliJ IDEA 2026.1.3\bin;C:\Program Files\apache-maven-3.9.16\bin;C:\Users\DELL E7490\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;C:\Program Files (x86)\Nmap;C:\Users\DELL E7490\AppData\Roaming\Code\User\globalStorage\github.copilot-chat\debugCommand;C:\Users\DELL E7490\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;C:\Users\DELL E7490\.bun\bin;C:\Program Files\apache-maven-3.9.16\bin
+USERNAME=DELL E7490
+SHELL=C:\PROGRA~2\RATIONAL\RATION~1\NUTCROOT\mksnt\sh.exe
+DISPLAY=:0.0
+LANG=en_US.UTF-8
+TERM=nutc
+TMPDIR=C:\Users\DELLE7~1\AppData\Local\Temp
+OS=Windows_NT
+PROCESSOR_IDENTIFIER=Intel64 Family 6 Model 142 Stepping 10, GenuineIntel
+TMP=C:\Users\DELLE7~1\AppData\Local\Temp
+TEMP=C:\Users\DELLE7~1\AppData\Local\Temp
+
+
+
+
+Periodic native trim disabled
+
+---------------  S Y S T E M  ---------------
+
+OS:
+ Windows 11 , 64 bit Build 26100 (10.0.26100.10248)
+OS uptime: 0 days 3:18 hours
+Hyper-V role detected
+
+CPU: total 8 (initial active 8) (4 cores per cpu, 2 threads per core) family 6 model 142 stepping 10 microcode 0xf6, cx8, cmov, fxsr, ht, mmx, 3dnowpref, sse, sse2, sse3, ssse3, sse4.1, sse4.2, popcnt, lzcnt, tsc, tscinvbit, avx, avx2, aes, erms, clmul, bmi1, bmi2, rtm, adx, fma, vzeroupper, clflush, clflushopt, hv, rdtscp, f16c
+Processor Information for processor 0
+  Max Mhz: 1896, Current Mhz: 1496, Mhz Limit: 1687
+Processor Information for processor 1
+  Max Mhz: 1896, Current Mhz: 1496, Mhz Limit: 1687
+Processor Information for processor 2
+  Max Mhz: 1896, Current Mhz: 1696, Mhz Limit: 1687
+Processor Information for processor 3
+  Max Mhz: 1896, Current Mhz: 1496, Mhz Limit: 1687
+Processor Information for processor 4
+  Max Mhz: 1896, Current Mhz: 1496, Mhz Limit: 1687
+Processor Information for processor 5
+  Max Mhz: 1896, Current Mhz: 1496, Mhz Limit: 1687
+Processor Information for processor 6
+  Max Mhz: 1896, Current Mhz: 1696, Mhz Limit: 1687
+Processor Information for processor 7
+  Max Mhz: 1896, Current Mhz: 1496, Mhz Limit: 1687
+
+Memory: 4k page, system-wide physical 16258M (1455M free)
+TotalPageFile size 24450M (AvailPageFile size 250M)
+current process WorkingSet (physical memory assigned to process): 12M, peak: 12M
+current process commit charge ("private bytes"): 60M, peak: 316M
+
+vm_info: OpenJDK 64-Bit Server VM (21.0.13.0.2+1-LTS) for windows-amd64 JRE (21.0.13.0.2+1-LTS), built on 2026-10-22T19:03:38Z by "MicrosoftCorporation" with MS VC++ 17.14 (VS2022)
+
+END.
