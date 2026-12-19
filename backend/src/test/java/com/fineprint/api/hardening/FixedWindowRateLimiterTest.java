@@ -62,6 +62,6 @@ class FixedWindowRateLimiterTest {
   @Test
   void rejectsAWindowThatIsNotPositive() {
     assertThatThrownBy(() -> new FixedWindowRateLimiter(Duration.ZERO))
-      .isInstanceOf(IllegalArgumentException.class);
+        .isInstanceOf(IllegalArgumentException.class);
   }
 }

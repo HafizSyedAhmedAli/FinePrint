@@ -2,6 +2,7 @@ package com.fineprint.api.library;
 
 import com.fineprint.api.analysis.AnalysisResult;
 import com.fineprint.api.analysis.Finding;
+import com.fineprint.api.crypto.FieldCipher;
 import com.fineprint.api.ingestion.SourceType;
 import com.fineprint.api.scoring.Category;
 import com.fineprint.api.scoring.Severity;
@@ -14,7 +15,6 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
-import com.fineprint.api.crypto.FieldCipher;
 
 /** Every query that reads or deletes is limited to one user, so ownership cannot be skipped. */
 @Repository
@@ -42,7 +42,7 @@ public class LibraryRepository {
         .params(
             id,
             userId,
-          cipher.encrypt(title, id.toString()),
+            cipher.encrypt(title, id.toString()),
             source.name(),
             result.textHash(),
             result.classifier().name() + "-" + result.classifier().version(),
@@ -65,7 +65,7 @@ public class LibraryRepository {
               f.clausePosition(),
               f.evidenceStart(),
               f.evidenceEnd(),
-            cipher.encrypt(f.evidenceText(), id.toString()),
+              cipher.encrypt(f.evidenceText(), id.toString()),
               String.join(",", f.reasons()),
               String.join(",", f.safeguards()),
               f.countedInScore())
@@ -115,7 +115,7 @@ public class LibraryRepository {
                     rs.getInt("clause_position"),
                     rs.getInt("evidence_start"),
                     rs.getInt("evidence_end"),
-                  cipher.decrypt(rs.getString("evidence_text"), analysisId.toString()),
+                    cipher.decrypt(rs.getString("evidence_text"), analysisId.toString()),
                     codes(rs.getString("reasons")),
                     codes(rs.getString("safeguards")),
                     rs.getBoolean("counted_in_score")))
@@ -135,13 +135,13 @@ public class LibraryRepository {
   private SavedSummary summary(ResultSet rs) throws SQLException {
     UUID id = rs.getObject("id", UUID.class);
     return new SavedSummary(
-      id,
-      cipher.decrypt(rs.getString("title"), id.toString()),
-      SourceType.valueOf(rs.getString("source_type")),
-      rs.getInt("score"),
-      rs.getString("classifier_version"),
-      rs.getString("ruleset_version"),
-      rs.getObject("created_at", OffsetDateTime.class).toInstant());
+        id,
+        cipher.decrypt(rs.getString("title"), id.toString()),
+        SourceType.valueOf(rs.getString("source_type")),
+        rs.getInt("score"),
+        rs.getString("classifier_version"),
+        rs.getString("ruleset_version"),
+        rs.getObject("created_at", OffsetDateTime.class).toInstant());
   }
 
   private static List<String> codes(String joined) {

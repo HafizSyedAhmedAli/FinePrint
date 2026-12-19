@@ -17,11 +17,12 @@ class SecurityHeadersIT {
   @Test
   void apiResponsesCarryTheSecurityHeaders() throws Exception {
     mvc.perform(get("/actuator/health"))
-      .andExpect(status().isOk())
-      .andExpect(
-        header().string("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"))
-      .andExpect(header().string("Referrer-Policy", "no-referrer"))
-      .andExpect(header().string("X-Content-Type-Options", "nosniff"))
-      .andExpect(header().string("X-Frame-Options", "DENY"));
+        .andExpect(status().isOk())
+        .andExpect(
+            header()
+                .string("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"))
+        .andExpect(header().string("Referrer-Policy", "no-referrer"))
+        .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+        .andExpect(header().string("X-Frame-Options", "DENY"));
   }
 }

@@ -23,8 +23,8 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.util.StringUtils;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.util.StringUtils;
 
 /**
  * Stateless security: the browser holds a short-lived JWT in an httpOnly cookie.
@@ -44,16 +44,16 @@ public class SecurityConfig {
   SecurityFilterChain securityFilterChain(
       HttpSecurity http, JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
     http.csrf(AbstractHttpConfigurer::disable)
-      .headers(
-        headers ->
-          headers
-            // The API only returns JSON, so nothing may be loaded or framed from it.
-            .contentSecurityPolicy(
-              csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
-            .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.NO_REFERRER))
-            .httpStrictTransportSecurity(
-              hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31_536_000)))
-      .sessionManagement(
+        .headers(
+            headers ->
+                headers
+                    // The API only returns JSON, so nothing may be loaded or framed from it.
+                    .contentSecurityPolicy(
+                        csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
+                    .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.NO_REFERRER))
+                    .httpStrictTransportSecurity(
+                        hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31_536_000)))
+        .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(
             requests ->

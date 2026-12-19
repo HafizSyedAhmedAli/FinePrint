@@ -11,13 +11,13 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Component;
 
 /**
- * Encrypts single text fields before they are stored (AES-256-GCM). Every value gets its own
- * random nonce, and the "context" (for example the id of the analysis a value belongs to) is bound
- * into the encryption, so a stored value cannot be copied onto another row without being noticed.
+ * Encrypts single text fields before they are stored (AES-256-GCM). Every value gets its own random
+ * nonce, and the "context" (for example the id of the analysis a value belongs to) is bound into
+ * the encryption, so a stored value cannot be copied onto another row without being noticed.
  *
  * <p>A stored value looks like {@code enc:v1:<base64 of nonce + ciphertext + tag>}. The version in
- * the prefix is there so the format or key can change later. Text without the prefix is returned
- * as it is, so rows saved before encryption was added stay readable.
+ * the prefix is there so the format or key can change later. Text without the prefix is returned as
+ * it is, so rows saved before encryption was added stay readable.
  */
 @Component
 public class FieldCipher {
@@ -39,7 +39,7 @@ public class FieldCipher {
     }
     if (raw.length != KEY_BYTES) {
       throw new IllegalStateException(
-        "app.crypto.data-key must decode to exactly 32 bytes, but it is " + raw.length);
+          "app.crypto.data-key must decode to exactly 32 bytes, but it is " + raw.length);
     }
     this.key = new SecretKeySpec(raw, "AES");
   }
@@ -53,7 +53,7 @@ public class FieldCipher {
       cipher.updateAAD(context.getBytes(StandardCharsets.UTF_8));
       byte[] encrypted = cipher.doFinal(plain.getBytes(StandardCharsets.UTF_8));
       byte[] stored =
-        ByteBuffer.allocate(nonce.length + encrypted.length).put(nonce).put(encrypted).array();
+          ByteBuffer.allocate(nonce.length + encrypted.length).put(nonce).put(encrypted).array();
       return PREFIX + Base64.getEncoder().encodeToString(stored);
     } catch (GeneralSecurityException e) {
       throw new IllegalStateException("Could not encrypt a value", e);

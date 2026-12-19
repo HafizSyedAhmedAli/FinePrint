@@ -10,7 +10,7 @@ class FieldCipherTest {
 
   private static final String KEY = Base64.getEncoder().encodeToString(new byte[32]);
   private static final String OTHER_KEY =
-    Base64.getEncoder().encodeToString("another-key-of-32-bytes-01234567".getBytes());
+      Base64.getEncoder().encodeToString("another-key-of-32-bytes-01234567".getBytes());
 
   private final FieldCipher cipher = new FieldCipher(new CryptoProperties(KEY));
 
@@ -27,7 +27,7 @@ class FieldCipherTest {
   @Test
   void worksForUrduAndEmptyText() {
     assertThat(cipher.decrypt(cipher.encrypt("یہ معاہدہ خود بخود تجدید ہوتا ہے", "x"), "x"))
-      .isEqualTo("یہ معاہدہ خود بخود تجدید ہوتا ہے");
+        .isEqualTo("یہ معاہدہ خود بخود تجدید ہوتا ہے");
     assertThat(cipher.decrypt(cipher.encrypt("", "x"), "x")).isEmpty();
   }
 
@@ -41,7 +41,7 @@ class FieldCipherTest {
     String stored = cipher.encrypt("secret", "analysis-1");
 
     assertThatThrownBy(() -> cipher.decrypt(stored, "analysis-2"))
-      .isInstanceOf(IllegalStateException.class);
+        .isInstanceOf(IllegalStateException.class);
   }
 
   @Test
@@ -49,12 +49,12 @@ class FieldCipherTest {
     String stored = cipher.encrypt("secret", "x");
     char last = stored.charAt(stored.length() - 5);
     String tampered =
-      stored.substring(0, stored.length() - 5)
-        + (last == 'A' ? 'B' : 'A')
-        + stored.substring(stored.length() - 4);
+        stored.substring(0, stored.length() - 5)
+            + (last == 'A' ? 'B' : 'A')
+            + stored.substring(stored.length() - 4);
 
     assertThatThrownBy(() -> cipher.decrypt(tampered, "x"))
-      .isInstanceOf(IllegalStateException.class);
+        .isInstanceOf(IllegalStateException.class);
   }
 
   @Test
@@ -70,7 +70,7 @@ class FieldCipherTest {
     String stored = cipher.encrypt("zebra-marker-9c1", "x");
 
     assertThatThrownBy(() -> cipher.decrypt(stored, "wrong"))
-      .hasMessageNotContaining("zebra-marker-9c1");
+        .hasMessageNotContaining("zebra-marker-9c1");
   }
 
   @Test
@@ -83,9 +83,9 @@ class FieldCipherTest {
     String shortKey = Base64.getEncoder().encodeToString(new byte[16]);
 
     assertThatThrownBy(() -> new FieldCipher(new CryptoProperties(shortKey)))
-      .isInstanceOf(IllegalStateException.class)
-      .hasMessageContaining("32 bytes");
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("32 bytes");
     assertThatThrownBy(() -> new FieldCipher(new CryptoProperties("not base64 !!")))
-      .isInstanceOf(IllegalStateException.class);
+        .isInstanceOf(IllegalStateException.class);
   }
 }

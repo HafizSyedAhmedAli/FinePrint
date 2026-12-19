@@ -16,18 +16,18 @@ import org.springframework.test.web.servlet.MockMvc;
 /** The limiter is off in the dev profile, so this test switches it on with small limits. */
 @IntegrationTest
 @TestPropertySource(
-  properties = {
-    "app.rate-limit.enabled=true",
-    "app.rate-limit.analysis-limit=2",
-    "app.rate-limit.auth-limit=2"
-  })
+    properties = {
+      "app.rate-limit.enabled=true",
+      "app.rate-limit.analysis-limit=2",
+      "app.rate-limit.auth-limit=2"
+    })
 class RateLimitIT {
 
   private static final String TEXT =
-    "{\"text\":\"Any dispute will be resolved only by binding arbitration. "
-      + "You waive your right to a jury trial and to join a class action in any court.\"}";
+      "{\"text\":\"Any dispute will be resolved only by binding arbitration. "
+          + "You waive your right to a jury trial and to join a class action in any court.\"}";
   private static final String LOGIN =
-    "{\"email\":\"nobody@example.com\",\"password\":\"wrong-password-123\"}";
+      "{\"email\":\"nobody@example.com\",\"password\":\"wrong-password-123\"}";
 
   @Autowired MockMvc mvc;
 
@@ -35,44 +35,44 @@ class RateLimitIT {
   void analysisRequestsAreRefusedAfterTheLimitWithRetryAfter() throws Exception {
     for (int i = 0; i < 2; i++) {
       mvc.perform(post("/api/v1/analyses").contentType(MediaType.APPLICATION_JSON).content(TEXT))
-        .andExpect(status().isOk());
+          .andExpect(status().isOk());
     }
 
     mvc.perform(post("/api/v1/analyses").contentType(MediaType.APPLICATION_JSON).content(TEXT))
-      .andExpect(status().is(429))
-      .andExpect(header().exists("Retry-After"))
-      .andExpect(header().string("Content-Type", "application/problem+json"))
-      .andExpect(jsonPath("$.status").value(429));
+        .andExpect(status().is(429))
+        .andExpect(header().exists("Retry-After"))
+        .andExpect(header().string("Content-Type", "application/problem+json"))
+        .andExpect(jsonPath("$.status").value(429));
   }
 
   @Test
   void loginAttemptsAreRefusedAfterTheLimit() throws Exception {
     for (int i = 0; i < 2; i++) {
       mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(LOGIN))
-        .andExpect(status().is(401));
+          .andExpect(status().is(401));
     }
 
     mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(LOGIN))
-      .andExpect(status().is(429));
+        .andExpect(status().is(429));
   }
 
   @Test
   void aClientCannotEscapeTheLimitByInventingAForwardedAddress() throws Exception {
     for (int i = 0; i < 2; i++) {
       mvc.perform(
-          post("/api/v1/documents/preview")
-            .header("X-Forwarded-For", "10.0.0." + i)
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(TEXT))
-        .andExpect(status().isOk());
+              post("/api/v1/documents/preview")
+                  .header("X-Forwarded-For", "10.0.0." + i)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(TEXT))
+          .andExpect(status().isOk());
     }
 
     mvc.perform(
-        post("/api/v1/documents/preview")
-          .header("X-Forwarded-For", "10.9.9.9")
-          .contentType(MediaType.APPLICATION_JSON)
-          .content(TEXT))
-      .andExpect(status().is(429));
+            post("/api/v1/documents/preview")
+                .header("X-Forwarded-For", "10.9.9.9")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(TEXT))
+        .andExpect(status().is(429));
   }
 
   @Test

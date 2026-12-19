@@ -30,14 +30,14 @@ public class AnalysisService {
 
   static final String SCORE_SCALE = "1 = lowest risk, 10 = highest risk";
   public static final String DISCLAIMER =
-    "FinePrint is a consumer-awareness tool and does not give legal advice.";
+      "FinePrint is a consumer-awareness tool and does not give legal advice.";
 
   /** Best finding of a category first: more severe, then more confident, then earlier. */
   private static final Comparator<Finding> BEST_FIRST =
-    Comparator.comparing((Finding f) -> f.severity().ordinal())
-      .reversed()
-      .thenComparing(Comparator.comparingDouble(Finding::confidence).reversed())
-      .thenComparingInt(Finding::clausePosition);
+      Comparator.comparing((Finding f) -> f.severity().ordinal())
+          .reversed()
+          .thenComparing(Comparator.comparingDouble(Finding::confidence).reversed())
+          .thenComparingInt(Finding::clausePosition);
 
   private final ClauseClassifier classifier;
   private final AnalysisCache cache;
@@ -66,56 +66,56 @@ public class AnalysisService {
 
   private AnalysisResult analyzeFresh(IngestedDocument document) {
     boolean documentMentionsCancellation =
-      document.clauses().stream().anyMatch(c -> SeverityRules.mentionsCancellation(c.text()));
+        document.clauses().stream().anyMatch(c -> SeverityRules.mentionsCancellation(c.text()));
 
     List<Finding> found = new ArrayList<>();
     for (Clause clause : document.clauses()) {
       for (Prediction prediction : classifier.predict(clause)) {
         Assessment assessment =
-          SeverityRules.assess(
-            prediction.category(), clause.text(), documentMentionsCancellation);
+            SeverityRules.assess(
+                prediction.category(), clause.text(), documentMentionsCancellation);
         found.add(toFinding(document.text(), clause, prediction, assessment));
       }
     }
 
     List<Finding> findings = markDuplicates(found);
     ScoreBreakdown breakdown =
-      ScoreCalculator.calculate(
-        findings.stream().filter(Finding::countedInScore).map(Finding::severity).toList());
+        ScoreCalculator.calculate(
+            findings.stream().filter(Finding::countedInScore).map(Finding::severity).toList());
 
     return resultOf(document, breakdown, findings);
   }
 
   private AnalysisResult resultOf(
-    IngestedDocument document, ScoreBreakdown breakdown, List<Finding> findings) {
+      IngestedDocument document, ScoreBreakdown breakdown, List<Finding> findings) {
     return new AnalysisResult(
-      document.sourceType(),
-      document.textHash(),
-      document.pageCount(),
-      document.text(),
-      classifier.info(),
-      RULESET_VERSION,
-      breakdown.total(),
-      breakdown,
-      SCORE_SCALE,
-      findings,
-      DISCLAIMER,
-      List.of());
+        document.sourceType(),
+        document.textHash(),
+        document.pageCount(),
+        document.text(),
+        classifier.info(),
+        RULESET_VERSION,
+        breakdown.total(),
+        breakdown,
+        SCORE_SCALE,
+        findings,
+        DISCLAIMER,
+        List.of());
   }
 
   private static Finding toFinding(
-    String text, Clause clause, Prediction prediction, Assessment assessment) {
+      String text, Clause clause, Prediction prediction, Assessment assessment) {
     return new Finding(
-      prediction.category(),
-      assessment.severity(),
-      prediction.confidence(),
-      clause.position(),
-      prediction.evidenceStart(),
-      prediction.evidenceEnd(),
-      text.substring(prediction.evidenceStart(), prediction.evidenceEnd()),
-      assessment.reasons(),
-      assessment.safeguards(),
-      true);
+        prediction.category(),
+        assessment.severity(),
+        prediction.confidence(),
+        clause.position(),
+        prediction.evidenceStart(),
+        prediction.evidenceEnd(),
+        text.substring(prediction.evidenceStart(), prediction.evidenceEnd()),
+        assessment.reasons(),
+        assessment.safeguards(),
+        true);
   }
 
   /** Keeps every finding but flags all except the best one per category as not counted. */
@@ -125,22 +125,22 @@ public class AnalysisService {
       best.merge(finding.category(), finding, (a, b) -> BEST_FIRST.compare(a, b) <= 0 ? a : b);
     }
     return found.stream()
-      .map(f -> f == best.get(f.category()) ? f : withCounted(f, false))
-      .sorted(Comparator.comparingInt(Finding::evidenceStart).thenComparing(Finding::category))
-      .toList();
+        .map(f -> f == best.get(f.category()) ? f : withCounted(f, false))
+        .sorted(Comparator.comparingInt(Finding::evidenceStart).thenComparing(Finding::category))
+        .toList();
   }
 
   private static Finding withCounted(Finding f, boolean counted) {
     return new Finding(
-      f.category(),
-      f.severity(),
-      f.confidence(),
-      f.clausePosition(),
-      f.evidenceStart(),
-      f.evidenceEnd(),
-      f.evidenceText(),
-      f.reasons(),
-      f.safeguards(),
-      counted);
+        f.category(),
+        f.severity(),
+        f.confidence(),
+        f.clausePosition(),
+        f.evidenceStart(),
+        f.evidenceEnd(),
+        f.evidenceText(),
+        f.reasons(),
+        f.safeguards(),
+        counted);
   }
 }

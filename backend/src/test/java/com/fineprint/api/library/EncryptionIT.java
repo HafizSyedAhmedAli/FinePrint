@@ -30,11 +30,11 @@ class EncryptionIT {
   private static final String PASSWORD = "correct-horse-battery";
   private static final String TITLE = "Gym contract zebra-title-4d2";
   private static final String BODY =
-    "{\"title\":\""
-      + TITLE
-      + "\",\"sourceType\":\"TEXT\",\"text\":\""
-      + "Your subscription renews automatically every month until it ends. "
-      + "We sell your personal information to advertisers.\"}";
+      "{\"title\":\""
+          + TITLE
+          + "\",\"sourceType\":\"TEXT\",\"text\":\""
+          + "Your subscription renews automatically every month until it ends. "
+          + "We sell your personal information to advertisers.\"}";
 
   @Autowired MockMvc mvc;
   @Autowired UserRepository users;
@@ -48,20 +48,20 @@ class EncryptionIT {
     UUID uuid = UUID.fromString(id);
 
     String storedTitle =
-      jdbc.sql("SELECT title FROM analyses WHERE id = ?")
-        .param(uuid)
-        .query(String.class)
-        .single();
+        jdbc.sql("SELECT title FROM analyses WHERE id = ?")
+            .param(uuid)
+            .query(String.class)
+            .single();
     List<String> storedEvidence =
-      jdbc.sql("SELECT evidence_text FROM findings WHERE analysis_id = ?")
-        .param(uuid)
-        .query(String.class)
-        .list();
+        jdbc.sql("SELECT evidence_text FROM findings WHERE analysis_id = ?")
+            .param(uuid)
+            .query(String.class)
+            .list();
 
     assertThat(storedTitle).startsWith("enc:v1:").doesNotContain("zebra-title-4d2");
     assertThat(storedEvidence).isNotEmpty();
     assertThat(storedEvidence)
-      .allSatisfy(e -> assertThat(e).startsWith("enc:v1:").doesNotContain("advertisers"));
+        .allSatisfy(e -> assertThat(e).startsWith("enc:v1:").doesNotContain("advertisers"));
   }
 
   @Test
@@ -70,16 +70,16 @@ class EncryptionIT {
     String id = save(owner);
 
     mvc.perform(get(URL).cookie(owner))
-      .andExpect(status().isOk())
-      .andExpect(jsonPath("$.items[0].title").value(TITLE));
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.items[0].title").value(TITLE));
     mvc.perform(get(URL + "/" + id).cookie(owner))
-      .andExpect(status().isOk())
-      .andExpect(jsonPath("$.summary.title").value(TITLE))
-      .andExpect(
-        jsonPath("$.findings[?(@.category=='DATA_SHARING')].evidenceText")
-          .value(
-            org.hamcrest.Matchers.contains(
-              "We sell your personal information to advertisers.")));
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.summary.title").value(TITLE))
+        .andExpect(
+            jsonPath("$.findings[?(@.category=='DATA_SHARING')].evidenceText")
+                .value(
+                    org.hamcrest.Matchers.contains(
+                        "We sell your personal information to advertisers.")));
   }
 
   @Test
@@ -88,23 +88,23 @@ class EncryptionIT {
     Cookie owner = login(user.getEmail());
     UUID id = UUID.randomUUID();
     jdbc.sql(
-        "INSERT INTO analyses (id, user_id, title, source_type, text_hash, classifier_version,"
-          + " ruleset_version, score) VALUES (?, ?, 'Old title', 'TEXT', 'h', 'c-1', 'r-1', 4)")
-      .params(id, user.getId())
-      .update();
+            "INSERT INTO analyses (id, user_id, title, source_type, text_hash, classifier_version,"
+                + " ruleset_version, score) VALUES (?, ?, 'Old title', 'TEXT', 'h', 'c-1', 'r-1', 4)")
+        .params(id, user.getId())
+        .update();
 
     mvc.perform(get(URL + "/" + id).cookie(owner))
-      .andExpect(status().isOk())
-      .andExpect(jsonPath("$.summary.title").value("Old title"));
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.summary.title").value("Old title"));
   }
 
   private String save(Cookie cookie) throws Exception {
     String response =
-      mvc.perform(post(URL).cookie(cookie).contentType(APPLICATION_JSON).content(BODY))
-        .andExpect(status().isCreated())
-        .andReturn()
-        .getResponse()
-        .getContentAsString();
+        mvc.perform(post(URL).cookie(cookie).contentType(APPLICATION_JSON).content(BODY))
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
     return JsonPath.read(response, "$.id");
   }
 
@@ -119,12 +119,12 @@ class EncryptionIT {
 
   private Cookie login(String email) throws Exception {
     return mvc.perform(
-        post("/api/v1/auth/login")
-          .contentType(APPLICATION_JSON)
-          .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
-      .andExpect(status().isOk())
-      .andReturn()
-      .getResponse()
-      .getCookie("access_token");
+            post("/api/v1/auth/login")
+                .contentType(APPLICATION_JSON)
+                .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
+        .andExpect(status().isOk())
+        .andReturn()
+        .getResponse()
+        .getCookie("access_token");
   }
 }

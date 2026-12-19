@@ -43,8 +43,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
   @Override
   protected void doFilterInternal(
-    HttpServletRequest request, HttpServletResponse response, FilterChain chain)
-    throws ServletException, IOException {
+      HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+      throws ServletException, IOException {
     String bucket = bucketFor(request);
     if (bucket == null) {
       chain.doFilter(request, response);
@@ -52,7 +52,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
     int limit = bucket.equals("auth") ? properties.authLimit() : properties.analysisLimit();
     FixedWindowRateLimiter.Decision decision =
-      limiter.tryAcquire(bucket + "|" + clientAddress(request), limit, clock.instant());
+        limiter.tryAcquire(bucket + "|" + clientAddress(request), limit, clock.instant());
     if (decision.allowed()) {
       chain.doFilter(request, response);
       return;
@@ -62,10 +62,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
     response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
     response.setCharacterEncoding(StandardCharsets.UTF_8.name());
     response
-      .getWriter()
-      .write(
-        "{\"title\":\"Too Many Requests\",\"status\":429,"
-          + "\"detail\":\"Too many requests. Please wait a moment and try again.\"}");
+        .getWriter()
+        .write(
+            "{\"title\":\"Too Many Requests\",\"status\":429,"
+                + "\"detail\":\"Too many requests. Please wait a moment and try again.\"}");
   }
 
   private static String bucketFor(HttpServletRequest request) {

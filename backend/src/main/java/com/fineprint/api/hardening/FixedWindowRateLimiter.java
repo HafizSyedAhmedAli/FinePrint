@@ -7,8 +7,8 @@ import java.util.Map;
 
 /**
  * Counts requests per key in fixed time windows. It lives in memory, so every API instance counts
- * on its own; running several instances needs a shared store such as Redis behind the same
- * methods. Expired windows are removed on the way, so the map cannot grow without limit.
+ * on its own; running several instances needs a shared store such as Redis behind the same methods.
+ * Expired windows are removed on the way, so the map cannot grow without limit.
  */
 public final class FixedWindowRateLimiter {
 

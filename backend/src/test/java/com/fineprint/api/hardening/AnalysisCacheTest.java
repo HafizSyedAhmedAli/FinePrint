@@ -37,13 +37,13 @@ class AnalysisCacheTest {
   }
 
   private static final String TEXT =
-    "Any dispute will be resolved only by binding arbitration. You waive your right to a jury trial.";
+      "Any dispute will be resolved only by binding arbitration. You waive your right to a jury trial.";
 
   private final MutableClock clock = new MutableClock();
 
   private static IngestedDocument document(SourceType type, Integer pages) {
     return new IngestedDocument(
-      type, TEXT, "hash-1", pages, List.of(new Clause(0, TEXT, 0, TEXT.length())));
+        type, TEXT, "hash-1", pages, List.of(new Clause(0, TEXT, 0, TEXT.length())));
   }
 
   /** The keyword classifier, counting how many clauses it was asked about. */
@@ -80,7 +80,7 @@ class AnalysisCacheTest {
   @Test
   void aCachedAnswerStillCarriesTheCurrentDocumentDetails() {
     AnalysisService service =
-      new AnalysisService(counting(new AtomicInteger(), "1"), new AnalysisCache(clock));
+        new AnalysisService(counting(new AtomicInteger(), "1"), new AnalysisCache(clock));
     service.analyze(document(SourceType.TEXT, null));
 
     AnalysisResult again = service.analyze(document(SourceType.PDF, 3));

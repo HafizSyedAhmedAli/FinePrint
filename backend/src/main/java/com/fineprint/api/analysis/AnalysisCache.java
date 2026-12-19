@@ -8,8 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 /**
  * Remembers the findings and score for a document that was analysed recently, so the same text is
@@ -45,12 +45,12 @@ public class AnalysisCache {
     this.ttl = ttl;
     // Access order: the entry used least recently is dropped first.
     this.entries =
-      new LinkedHashMap<>(16, 0.75f, true) {
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<String, Entry> eldest) {
-          return size() > AnalysisCache.this.maxEntries;
-        }
-      };
+        new LinkedHashMap<>(16, 0.75f, true) {
+          @Override
+          protected boolean removeEldestEntry(Map.Entry<String, Entry> eldest) {
+            return size() > AnalysisCache.this.maxEntries;
+          }
+        };
   }
 
   public static String key(String textHash, ClassifierInfo classifier, String rulesetVersion) {
