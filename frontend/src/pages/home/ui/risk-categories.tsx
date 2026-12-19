@@ -1,4 +1,4 @@
-import { Database, Refresh, Scales, ShieldCheck, Tag, XCircle } from './icons';
+import { Database, Refresh, Scales, ShieldCheck, Tag, XCircle } from '@/shared/ui';
 import { SectionTitle } from './how-it-works';
 
 const CATEGORIES = [

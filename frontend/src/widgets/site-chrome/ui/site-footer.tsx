@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { routes } from '@/shared/config';
-import { Github } from './icons';
-import { Logo } from './site-header';
+import { Github } from '@/shared/ui';
+import { Logo } from './logo';
 
 const LINKS = [
   { href: '#top', label: 'Home' },
@@ -35,6 +35,31 @@ export function SiteFooter() {
       <p className="mt-8 border-t border-white/10 pt-5 text-center text-xs text-white/60">
         © 2026 FinePrint. FinePrint is a consumer-awareness tool and does not give legal advice.
       </p>
+    </footer>
+  );
+}
+
+/** Slim footer for the sign-in pages. */
+export function AuthFooter() {
+  return (
+    <footer className="border-t border-white/[0.08] bg-[#02100d]/60">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 text-sm text-white/70">
+        <Link href={routes.home} aria-label="FinePrint home">
+          <Logo size="sm" />
+        </Link>
+        <p className="text-center text-xs sm:text-sm">
+          © 2026 FinePrint. Consumer awareness tool — not legal advice.
+        </p>
+        <nav aria-label="Footer" className="flex items-center gap-4">
+          <Link href="/#privacy" className="transition-colors hover:text-[#34f5b4]">
+            Privacy
+          </Link>
+          <span aria-hidden="true" className="h-4 w-px bg-white/20" />
+          <Link href="/#faq" className="transition-colors hover:text-[#34f5b4]">
+            FAQ
+          </Link>
+        </nav>
+      </div>
     </footer>
   );
 }

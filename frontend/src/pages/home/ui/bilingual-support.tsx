@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Globe } from './icons';
+import { Globe } from '@/shared/ui';
 import { DocShield } from './illustrations';
 
 type Lang = 'en' | 'ur';

@@ -1,4 +1,4 @@
-import { Plus } from './icons';
+import { Plus } from '@/shared/ui';
 import { BooksBubble } from './illustrations';
 
 const FAQS = [

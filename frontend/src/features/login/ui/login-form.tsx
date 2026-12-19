@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { login } from '@/entities/session';
 import { routes } from '@/shared/config';
 import { safeRedirectPath } from '@/shared/lib';
-import { Button, TextField } from '@/shared/ui';
+import { Button, Lock, Mail, SignIn, TextField } from '@/shared/ui';
 import { loginErrorMessage } from '../model/error-message';
 import { validateLogin, type LoginErrors } from '../model/validate';
 
@@ -39,13 +39,19 @@ export function LoginForm({ next }: Props) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       {formError ? (
-        <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-800">
+        <p
+          role="alert"
+          className="rounded-xl bg-red-500/15 p-3 text-sm text-red-200 ring-1 ring-red-400/40"
+        >
           {formError}
         </p>
       ) : null}
       <TextField
+        variant="auth"
+        icon={<Mail />}
+        placeholder="Enter your email address"
         label="Email"
         name="email"
         type="email"
@@ -53,13 +59,17 @@ export function LoginForm({ next }: Props) {
         error={errors.email}
       />
       <TextField
+        variant="auth"
+        icon={<Lock />}
+        placeholder="Enter your password"
         label="Password"
         name="password"
         type="password"
         autoComplete="current-password"
         error={errors.password}
       />
-      <Button type="submit" disabled={submitting}>
+      <Button type="submit" variant="brand" disabled={submitting}>
+        <SignIn className="size-6" />
         {submitting ? 'Signing in…' : 'Sign in'}
       </Button>
     </form>

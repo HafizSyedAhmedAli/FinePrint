@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { routes } from '@/shared/config';
-import { Bolt, Lock, Play, ShieldCheck } from './icons';
+import { Bolt, Lock, Play, ShieldCheck } from '@/shared/ui';
 import { ExampleResultCard } from './example-result-card';
 import { FloatingDoc } from './illustrations';
 

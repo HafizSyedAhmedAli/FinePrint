@@ -1,5 +1,5 @@
 import type { ComponentType, SVGProps } from 'react';
-import { Database, Refresh, ShieldCheck, Tag } from './icons';
+import { Database, Refresh, ShieldCheck, Tag } from '@/shared/ui';
 
 type Row = {
   icon: ComponentType<SVGProps<SVGSVGElement>>;

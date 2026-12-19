@@ -1,4 +1,4 @@
-import { Database, Globe, Lock, Scales } from './icons';
+import { Database, Globe, Lock, Scales } from '@/shared/ui';
 import { BigShield } from './illustrations';
 
 // Only things that are true of the product by design. No usage or uptime claims.

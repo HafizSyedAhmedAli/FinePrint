@@ -1,4 +1,4 @@
-import { CheckCircle, SearchDoc, Upload } from './icons';
+import { CheckCircle, SearchDoc, Upload } from '@/shared/ui';
 
 const STEPS = [
   {

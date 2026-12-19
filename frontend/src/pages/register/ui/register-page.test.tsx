@@ -13,4 +13,15 @@ describe('RegisterPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
   });
+
+  it('tells the visitor the password rule up front', () => {
+    render(<RegisterPage />);
+    expect(screen.getByText('At least 10 characters.')).toBeInTheDocument();
+  });
+
+  it('shares the same frame as sign in, with a way back home', () => {
+    render(<RegisterPage />);
+    expect(screen.getByRole('link', { name: 'Back to Home' })).toHaveAttribute('href', '/');
+    expect(screen.getByText('Privacy First')).toBeInTheDocument();
+  });
 });
