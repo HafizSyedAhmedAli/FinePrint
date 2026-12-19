@@ -10,7 +10,7 @@ Final Year Design Project, Department of Software Engineering, QUEST Nawabshah.
 
 - Backend: Spring Boot, Java 21, PostgreSQL, Flyway, Testcontainers
 - Frontend: Next.js, TypeScript, Feature-Sliced Design, Tailwind, Bun
-- Tooling: Docker Compose, GitHub Actions, Husky, lint-staged, Prettier, commitlint
+- Tooling: Docker Compose, GitHub Actions (all checks run in CI), Prettier
 
 ## Prerequisites
 
@@ -22,7 +22,7 @@ Git, Docker Desktop (running), JDK 21, Bun 1.2 or newer, Node 22.
 git clone https://github.com/HafizSyedAhmedAli/FinePrint.git
 cd FinePrint
 Copy-Item .env.example .env
-bun install          # installs the commit hooks
+bun install
 docker compose up -d db
 ```
 
