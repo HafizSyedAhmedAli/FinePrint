@@ -22,6 +22,8 @@ services:
       SPRING_PROFILES_ACTIVE: prod
       JWT_SECRET: ${JWT_SECRET}
       COOKIE_SECURE: 'false' # local plain http; use 'true' behind HTTPS
+      RATE_LIMIT_TRUST_FORWARDED_FOR: 'true' # requests arrive through the frontend proxy
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY}
     depends_on:
       db:
         condition: service_healthy

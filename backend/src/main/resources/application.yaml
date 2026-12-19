@@ -33,11 +33,21 @@ app:
     cookie-secure: ${COOKIE_SECURE:true}
     max-failed-logins: 5
     lock-duration: 15m
+  rate-limit:
+    enabled: true
+    # Only true when every request arrives through our own proxy (see compose.yaml).
+    trust-forwarded-for: ${RATE_LIMIT_TRUST_FORWARDED_FOR:false}
+    window: 1m
+    auth-limit: 10
+    analysis-limit: 20
   ingestion:
     max-file-size: 5MB
     max-pages: 100
     max-text-chars: 200000
     min-text-chars: 100
+  crypto:
+    # No default: the app refuses to start without a base64 key of exactly 32 bytes.
+    data-key: ${DATA_ENCRYPTION_KEY:}
 
 server:
   shutdown: graceful

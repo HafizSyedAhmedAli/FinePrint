@@ -3,3 +3,8 @@ app:
     # Development only. Real environments set JWT_SECRET and activate the "prod" profile.
     jwt-secret: dev-only-secret-change-me-0123456789abcdef
     cookie-secure: false
+  rate-limit:
+    enabled: false
+  crypto:
+    # Development only. Real environments set DATA_ENCRYPTION_KEY.
+    data-key: ZGV2LW9ubHktZGF0YS1rZXktMzItYnl0ZXMtISEhISE=
