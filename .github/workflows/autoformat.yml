@@ -1,0 +1,52 @@
+name: Auto-format
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: autoformat-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Named `autoformat` on purpose: `format` is a required status check in ci.yml.
+  autoformat:
+    # Only for branches in this repo. Fork and Dependabot PRs get a read-only token.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.head_ref }}
+          # A push made with the default token does not start other workflows, so CI would not
+          # re-run on the fix commit. A personal access token (secret FORMAT_PAT) does.
+          token: ${{ secrets.FORMAT_PAT || secrets.GITHUB_TOKEN }}
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run format
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -ntp -f backend/pom.xml spotless:apply
+
+      - name: Commit formatting changes
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Already formatted."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "style: auto-format"
+          git push
