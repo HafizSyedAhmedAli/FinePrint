@@ -56,14 +56,6 @@ app:
   crypto:
     # No default: the app refuses to start without a base64 key of exactly 32 bytes.
     data-key: ${DATA_ENCRYPTION_KEY:}
-  redis:
-    # Off by default: the rate limit and the analysis cache then live in this instance's memory.
-    enabled: ${APP_REDIS_ENABLED:false}
-  management:
-    health:
-      redis:
-        # Only report Redis health when Redis is in use, so a dev run without Redis stays UP.
-        enabled: ${app.redis.enabled:false}
 
 server:
   shutdown: graceful
@@ -77,3 +69,7 @@ management:
     health:
       probes:
         enabled: true
+  health:
+    redis:
+      # Only report Redis health when Redis is in use, so a run without Redis stays UP.
+      enabled: ${app.redis.enabled:false}
