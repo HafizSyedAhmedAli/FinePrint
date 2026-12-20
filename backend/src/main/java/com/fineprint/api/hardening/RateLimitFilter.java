@@ -33,12 +33,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
   private final RateLimitProperties properties;
   private final Clock clock;
-  private final FixedWindowRateLimiter limiter;
+  private final RateLimiter limiter;
 
-  public RateLimitFilter(RateLimitProperties properties, Clock clock) {
+  public RateLimitFilter(RateLimitProperties properties, Clock clock, RateLimiter limiter) {
     this.properties = properties;
     this.clock = clock;
-    this.limiter = new FixedWindowRateLimiter(properties.window());
+    this.limiter = limiter;
   }
 
   @Override
@@ -51,7 +51,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
       return;
     }
     int limit = bucket.equals("auth") ? properties.authLimit() : properties.analysisLimit();
-    FixedWindowRateLimiter.Decision decision =
+    RateLimiter.Decision decision =
         limiter.tryAcquire(bucket + "|" + clientAddress(request), limit, clock.instant());
     if (decision.allowed()) {
       chain.doFilter(request, response);

@@ -2,6 +2,7 @@ package com.fineprint.api.hardening;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -12,8 +13,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-/** The limiter is off in the dev profile, so this test switches it on with small limits. */
+/**
+ * The limiter is off in the dev profile, so this test switches it on with small limits. The tests
+ * share one limiter, so each test uses its own client address to keep them independent.
+ */
 @IntegrationTest
 @TestPropertySource(
     properties = {
@@ -31,36 +36,63 @@ class RateLimitIT {
 
   @Autowired MockMvc mvc;
 
+  private static RequestPostProcessor from(String address) {
+    return request -> {
+      request.setRemoteAddr(address);
+      return request;
+    };
+  }
+
   @Test
   void analysisRequestsAreRefusedAfterTheLimitWithRetryAfter() throws Exception {
+    RequestPostProcessor client = from("192.0.2.11");
     for (int i = 0; i < 2; i++) {
-      mvc.perform(post("/api/v1/analyses").contentType(MediaType.APPLICATION_JSON).content(TEXT))
+      mvc.perform(
+              post("/api/v1/analyses")
+                  .with(client)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(TEXT))
           .andExpect(status().isOk());
     }
 
-    mvc.perform(post("/api/v1/analyses").contentType(MediaType.APPLICATION_JSON).content(TEXT))
+    mvc.perform(
+            post("/api/v1/analyses")
+                .with(client)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(TEXT))
         .andExpect(status().is(429))
         .andExpect(header().exists("Retry-After"))
-        .andExpect(header().string("Content-Type", "application/problem+json"))
+        .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
         .andExpect(jsonPath("$.status").value(429));
   }
 
   @Test
   void loginAttemptsAreRefusedAfterTheLimit() throws Exception {
+    RequestPostProcessor client = from("192.0.2.12");
     for (int i = 0; i < 2; i++) {
-      mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(LOGIN))
+      mvc.perform(
+              post("/api/v1/auth/login")
+                  .with(client)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(LOGIN))
           .andExpect(status().is(401));
     }
 
-    mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(LOGIN))
+    mvc.perform(
+            post("/api/v1/auth/login")
+                .with(client)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(LOGIN))
         .andExpect(status().is(429));
   }
 
   @Test
   void aClientCannotEscapeTheLimitByInventingAForwardedAddress() throws Exception {
+    RequestPostProcessor client = from("192.0.2.13");
     for (int i = 0; i < 2; i++) {
       mvc.perform(
               post("/api/v1/documents/preview")
+                  .with(client)
                   .header("X-Forwarded-For", "10.0.0." + i)
                   .contentType(MediaType.APPLICATION_JSON)
                   .content(TEXT))
@@ -69,6 +101,7 @@ class RateLimitIT {
 
     mvc.perform(
             post("/api/v1/documents/preview")
+                .with(client)
                 .header("X-Forwarded-For", "10.9.9.9")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(TEXT))
@@ -78,7 +111,7 @@ class RateLimitIT {
   @Test
   void otherRequestsAreNotCounted() throws Exception {
     for (int i = 0; i < 5; i++) {
-      mvc.perform(get("/actuator/health")).andExpect(status().isOk());
+      mvc.perform(get("/actuator/health").with(from("192.0.2.14"))).andExpect(status().isOk());
     }
   }
 }

@@ -10,10 +10,7 @@ import java.util.Map;
  * on its own; running several instances needs a shared store such as Redis behind the same methods.
  * Expired windows are removed on the way, so the map cannot grow without limit.
  */
-public final class FixedWindowRateLimiter {
-
-  /** {@code retryAfterSeconds} is 0 when the request is allowed. */
-  public record Decision(boolean allowed, long retryAfterSeconds) {}
+public final class FixedWindowRateLimiter implements RateLimiter {
 
   private record Window(Instant start, int count) {}
 
@@ -30,6 +27,7 @@ public final class FixedWindowRateLimiter {
     this.window = window;
   }
 
+  @Override
   public synchronized Decision tryAcquire(String key, int limit, Instant now) {
     if (++calls % CLEANUP_EVERY == 0) {
       windows.values().removeIf(w -> !now.isBefore(w.start().plus(window)));

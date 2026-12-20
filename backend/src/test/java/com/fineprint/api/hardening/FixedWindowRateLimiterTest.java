@@ -24,7 +24,7 @@ class FixedWindowRateLimiterTest {
     limiter.tryAcquire("a", 2, START);
     limiter.tryAcquire("a", 2, START);
 
-    FixedWindowRateLimiter.Decision decision = limiter.tryAcquire("a", 2, START.plusSeconds(10));
+    RateLimiter.Decision decision = limiter.tryAcquire("a", 2, START.plusSeconds(10));
 
     assertThat(decision.allowed()).isFalse();
     assertThat(decision.retryAfterSeconds()).isEqualTo(51);
