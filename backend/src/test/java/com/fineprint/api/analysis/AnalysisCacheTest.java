@@ -66,7 +66,8 @@ class AnalysisCacheTest {
   @Test
   void theSameDocumentIsAnalysedOnlyOnce() {
     AtomicInteger calls = new AtomicInteger();
-    AnalysisService service = new AnalysisService(counting(calls, "1"), new AnalysisCache(clock));
+    AnalysisService service =
+        new AnalysisService(counting(calls, "1"), new InMemoryAnalysisCache(clock));
 
     AnalysisResult first = service.analyze(document(SourceType.TEXT, null));
     int callsAfterFirst = calls.get();
@@ -80,7 +81,7 @@ class AnalysisCacheTest {
   @Test
   void aCachedAnswerStillCarriesTheCurrentDocumentDetails() {
     AnalysisService service =
-        new AnalysisService(counting(new AtomicInteger(), "1"), new AnalysisCache(clock));
+        new AnalysisService(counting(new AtomicInteger(), "1"), new InMemoryAnalysisCache(clock));
     service.analyze(document(SourceType.TEXT, null));
 
     AnalysisResult again = service.analyze(document(SourceType.PDF, 3));
@@ -93,7 +94,7 @@ class AnalysisCacheTest {
   @Test
   void aNewClassifierVersionNeverGetsAnOldAnswer() {
     AtomicInteger calls = new AtomicInteger();
-    AnalysisCache cache = new AnalysisCache(clock);
+    AnalysisCache cache = new InMemoryAnalysisCache(clock);
     new AnalysisService(counting(calls, "1"), cache).analyze(document(SourceType.TEXT, null));
     int callsAfterFirst = calls.get();
 
@@ -105,7 +106,8 @@ class AnalysisCacheTest {
   @Test
   void entriesExpireAfterTheTimeToLive() {
     AtomicInteger calls = new AtomicInteger();
-    AnalysisService service = new AnalysisService(counting(calls, "1"), new AnalysisCache(clock));
+    AnalysisService service =
+        new AnalysisService(counting(calls, "1"), new InMemoryAnalysisCache(clock));
     service.analyze(document(SourceType.TEXT, null));
     int callsAfterFirst = calls.get();
 
@@ -117,7 +119,7 @@ class AnalysisCacheTest {
 
   @Test
   void theLeastRecentlyUsedEntryIsDroppedWhenFull() {
-    AnalysisCache cache = new AnalysisCache(clock, 2, Duration.ofHours(1));
+    InMemoryAnalysisCache cache = new InMemoryAnalysisCache(clock, 2, Duration.ofHours(1));
     AnalysisCache.Cached value = new AnalysisCache.Cached(null, List.of());
     cache.put("a", value);
     cache.put("b", value);

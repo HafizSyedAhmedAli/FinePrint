@@ -50,7 +50,7 @@ public class AnalysisService {
 
   /** Without a cache: every call analyses the document again. Used by unit tests. */
   public AnalysisService(ClauseClassifier classifier) {
-    this(classifier, new AnalysisCache(Clock.systemUTC(), 0, Duration.ZERO));
+    this(classifier, new InMemoryAnalysisCache(Clock.systemUTC(), 0, Duration.ZERO));
   }
 
   public AnalysisResult analyze(IngestedDocument document) {
