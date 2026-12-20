@@ -68,6 +68,68 @@ describe('AnalysisResultView', () => {
   it('says when nothing was found', () => {
     render(<AnalysisResultView result={{ ...result, score: 1, findings: [], explanations: [] }} />);
     expect(screen.getByText(/No risky clauses were found/)).toBeInTheDocument();
-    expect(screen.getAllByText('Not found by these checks.')).toHaveLength(6);
+    expect(screen.queryByRole('heading', { name: 'Highlighted Clauses' })).not.toBeInTheDocument();
+  });
+
+  it('shows both languages side by side on each clause card', () => {
+    render(<AnalysisResultView result={result} />);
+    expect(screen.getByRole('heading', { name: 'Highlighted Clauses' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Explanation (English)' })).toBeInTheDocument();
+    const urdu = screen.getByText('آپ سے مسلسل رقم لی جا سکتی ہے۔');
+    expect(urdu.parentElement).toHaveAttribute('lang', 'ur');
+    expect(urdu.parentElement).toHaveAttribute('dir', 'rtl');
+    expect(screen.getByText('Clause 1')).toBeInTheDocument();
+  });
+
+  it('lists key findings with the worst severity first', () => {
+    const more = {
+      ...result,
+      findings: [
+        ...result.findings,
+        {
+          ...result.findings[0]!,
+          category: 'PRICE_CHANGES' as const,
+          severity: 'LOW' as const,
+          evidenceStart: 40,
+          evidenceEnd: 50,
+          evidenceText: 'We may change prices.',
+        },
+      ],
+    };
+    render(<AnalysisResultView result={more} />);
+    const list = screen.getByRole('heading', { name: 'Key Findings' }).nextElementSibling!;
+    const rows = list.querySelectorAll('li');
+    expect(rows[0]).toHaveTextContent('Auto-renewal');
+    expect(rows[1]).toHaveTextContent('Price changes');
+  });
+
+  it('shows what we know about the document', () => {
+    const source = {
+      fileName: 'terms.pdf',
+      fileSize: 250 * 1024,
+      analyzedAt: new Date(2026, 11, 20, 22, 24),
+    };
+    render(<AnalysisResultView result={{ ...result, pageCount: 4 }} source={source} />);
+    expect(screen.getByText('terms.pdf')).toBeInTheDocument();
+    expect(screen.getByText('4')).toBeInTheDocument();
+    expect(screen.getByText('250 KB')).toBeInTheDocument();
+  });
+
+  it('calls pasted text pasted text', () => {
+    render(<AnalysisResultView result={result} />);
+    expect(screen.getByText('Pasted text')).toBeInTheDocument();
+  });
+
+  it('marks the score on a guide where higher means more risk', () => {
+    render(<AnalysisResultView result={result} />);
+    expect(screen.getByText('A higher score means more risk.')).toBeInTheDocument();
+    expect(screen.getByText('7/10')).toBeInTheDocument();
+  });
+
+  it('uses Urdu labels for the new sections after switching language', async () => {
+    render(<AnalysisResultView result={result} />);
+    await userEvent.click(screen.getByRole('button', { name: 'اردو' }));
+    expect(screen.getByRole('heading', { name: 'نمایاں شقیں' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'دستاویز کی تفصیل' })).toBeInTheDocument();
   });
 });

@@ -18,6 +18,7 @@ export type Finding = {
 
 export type AnalysisResult = {
   sourceType: 'TEXT' | 'PDF';
+  pageCount?: number | null;
   text: string;
   classifier: { name: string; version: string; trainedModel: boolean };
   rulesetVersion: string;

@@ -35,4 +35,12 @@ describe('AnalyzePage', () => {
     render(<AnalyzePage />);
     expect(screen.queryByText(/in seconds/i)).not.toBeInTheDocument();
   });
+
+  it('describes privacy without claiming the data stays on the device', () => {
+    render(<AnalyzePage />);
+    expect(screen.getByText('Privacy Matters')).toBeInTheDocument();
+    expect(screen.getByText(/not stored unless you choose to save/)).toBeInTheDocument();
+    expect(screen.queryByText(/stays on your device/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('Analyze Another Document')).not.toBeInTheDocument();
+  });
 });

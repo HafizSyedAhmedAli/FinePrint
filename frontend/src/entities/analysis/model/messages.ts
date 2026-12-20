@@ -3,6 +3,21 @@ import type { ScoreLabel } from './score-label';
 
 type Messages = {
   riskScore: string;
+  resultBadge: string;
+  resultTitle: string;
+  resultIntro: string;
+  keyFindings: string;
+  clausesHeading: string;
+  clause: string;
+  detailsHeading: string;
+  fileName: string;
+  pages: string;
+  size: string;
+  analyzedOn: string;
+  pastedText: string;
+  guideHeading: string;
+  guideNote: string;
+  verdict: Record<ScoreLabel, string>;
   scale: string;
   scoreLabel: Record<ScoreLabel, string>;
   category: Record<Category, string>;
@@ -26,6 +41,25 @@ type Messages = {
 
 const en: Messages = {
   riskScore: 'Risk score',
+  resultBadge: 'Analysis Result',
+  resultTitle: 'Your Document Analysis',
+  resultIntro: 'Here is what we found in your contract.',
+  keyFindings: 'Key Findings',
+  clausesHeading: 'Highlighted Clauses',
+  clause: 'Clause',
+  detailsHeading: 'Document Details',
+  fileName: 'File name',
+  pages: 'Pages',
+  size: 'Size',
+  analyzedOn: 'Analyzed on',
+  pastedText: 'Pasted text',
+  guideHeading: 'Risk Score Guide',
+  guideNote: 'A higher score means more risk.',
+  verdict: {
+    'Low risk': 'These checks found little to worry about.',
+    'Medium risk': 'Some clauses deserve a closer look.',
+    'High risk': 'Some clauses could cost you. Read them carefully.',
+  },
   scale: '1 = lowest risk, 10 = highest risk',
   scoreLabel: { 'Low risk': 'Low risk', 'Medium risk': 'Medium risk', 'High risk': 'High risk' },
   category: {
@@ -94,6 +128,25 @@ const en: Messages = {
 
 const ur: Messages = {
   riskScore: 'خطرے کا اسکور',
+  resultBadge: 'تجزیے کا نتیجہ',
+  resultTitle: 'آپ کی دستاویز کا تجزیہ',
+  resultIntro: 'آپ کے معاہدے میں ہمیں یہ ملا۔',
+  keyFindings: 'اہم نکات',
+  clausesHeading: 'نمایاں شقیں',
+  clause: 'شق',
+  detailsHeading: 'دستاویز کی تفصیل',
+  fileName: 'فائل کا نام',
+  pages: 'صفحات',
+  size: 'سائز',
+  analyzedOn: 'تجزیے کا وقت',
+  pastedText: 'چسپاں کیا گیا متن',
+  guideHeading: 'اسکور گائیڈ',
+  guideNote: 'زیادہ اسکور کا مطلب زیادہ خطرہ ہے۔',
+  verdict: {
+    'Low risk': 'ان جانچوں میں فکر کی بات کم ملی۔',
+    'Medium risk': 'کچھ شقوں کو غور سے دیکھنا چاہیے۔',
+    'High risk': 'کچھ شقیں آپ کو نقصان پہنچا سکتی ہیں۔ انہیں غور سے پڑھیں۔',
+  },
   scale: '1 = سب سے کم خطرہ، 10 = سب سے زیادہ خطرہ',
   scoreLabel: { 'Low risk': 'کم خطرہ', 'Medium risk': 'درمیانہ خطرہ', 'High risk': 'زیادہ خطرہ' },
   category: {

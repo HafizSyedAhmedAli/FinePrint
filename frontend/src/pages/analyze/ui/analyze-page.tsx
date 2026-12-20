@@ -4,12 +4,14 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import type { AnalysisResult } from '@/entities/analysis';
 import { RequireAuth } from '@/entities/session';
-import { AnalyzeForm } from '@/features/analyze-document';
+import { AnalyzeForm, type SourceInfo } from '@/features/analyze-document';
 import { SaveAnalysis } from '@/features/save-analysis';
 import { routes } from '@/shared/config';
 import { Bolt, Clipboard, ShieldCheck, Translate } from '@/shared/ui';
 import { Backdrop, SiteHeader, SlimFooter } from '@/widgets/site-chrome';
 import { AnalysisResultView } from './analysis-result';
+import { PrivacyStrip, AnalyzeAnotherBanner } from './page-sections';
+import type { ResultSource } from './result-sections';
 import { AnalyzeIllustration } from './analyze-illustration';
 import { SignedInHeader } from './signed-in-header';
 
@@ -25,12 +27,22 @@ const POINTS = [
 
 export function AnalyzePage() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [source, setSource] = useState<ResultSource | undefined>();
+  const [formKey, setFormKey] = useState(0);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  function show(next: AnalysisResult) {
+  function show(next: AnalysisResult, info: SourceInfo) {
     setResult(next);
+    setSource({ ...info, analyzedAt: new Date() });
     // Wait for the result to render, then bring it into view.
     requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth' }));
+  }
+
+  function startOver() {
+    setResult(null);
+    setSource(undefined);
+    setFormKey((k) => k + 1); // a fresh form, with the old file and text cleared
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   return (
@@ -74,7 +86,7 @@ export function AnalyzePage() {
               </ul>
             </div>
             <div aria-hidden="true" className="hidden bg-white/15 lg:block" />
-            <AnalyzeForm onResult={show} />
+            <AnalyzeForm key={formKey} onResult={show} />
           </section>
 
           <p className="mt-6 text-center">
@@ -87,14 +99,16 @@ export function AnalyzePage() {
           </p>
 
           {result && (
-            <div
-              ref={resultRef}
-              className="fp-glass fp-results fp-rise mt-8 flex scroll-mt-24 flex-col gap-6 p-6 sm:p-8"
-            >
-              <SaveAnalysis key={result.text} result={result} />
-              <AnalysisResultView result={result} />
+            <div ref={resultRef} className="fp-rise mt-8 flex scroll-mt-24 flex-col gap-6">
+              <div className="fp-glass fp-results rounded-3xl p-6 sm:p-8">
+                <SaveAnalysis key={result.text} result={result} />
+              </div>
+              <AnalysisResultView result={result} source={source} />
             </div>
           )}
+
+          <PrivacyStrip />
+          {result && <AnalyzeAnotherBanner onClick={startOver} />}
         </main>
         <SlimFooter />
       </div>

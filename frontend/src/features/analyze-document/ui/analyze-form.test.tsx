@@ -57,7 +57,7 @@ describe('AnalyzeForm', () => {
     await pasteText(longText);
     await submit();
     expect(analyze).toHaveBeenCalledWith(longText);
-    expect(onResult).toHaveBeenCalledWith({ score: 4 });
+    expect(onResult).toHaveBeenCalledWith({ score: 4 }, { fileName: null, fileSize: null });
   });
 
   it('sends the chosen PDF', async () => {
@@ -77,6 +77,18 @@ describe('AnalyzeForm', () => {
       .closest('div[data-dragging], div')!.parentElement!;
     fireEvent.drop(zone, { dataTransfer: { files: [pdf()] } });
     expect(await screen.findByText('terms.pdf')).toBeInTheDocument();
+  });
+
+  it('shows the chosen file in its own panel and swaps it for a different one', async () => {
+    render(<AnalyzeForm onResult={vi.fn()} />);
+    const input = screen.getByLabelText('Upload a PDF');
+    await userEvent.upload(input, pdf());
+    expect(screen.getByRole('heading', { name: 'Your Document' })).toBeInTheDocument();
+    expect(screen.queryByText('Drag and drop your PDF here')).not.toBeInTheDocument();
+
+    await userEvent.upload(input, new File(['%PDF-'], 'other.pdf', { type: 'application/pdf' }));
+    expect(screen.getByText('other.pdf')).toBeInTheDocument();
+    expect(screen.queryByText('terms.pdf')).not.toBeInTheDocument();
   });
 
   it('lets the person remove the chosen file', async () => {
