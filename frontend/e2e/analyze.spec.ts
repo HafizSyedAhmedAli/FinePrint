@@ -41,8 +41,9 @@ test('paste text, see the result, switch to Urdu', async ({ page }) => {
   await page.route('**/api/v1/analyses', (route) => route.fulfill({ json: result }));
 
   await page.goto('/analyze');
-  await page.getByLabel('Or paste the text').fill(text);
-  await page.getByRole('button', { name: 'Analyze' }).click();
+  await page.getByRole('tab', { name: 'Paste Text' }).click();
+  await page.getByLabel('Contract text').fill(text);
+  await page.getByRole('button', { name: 'Analyze Document' }).click();
 
   await expect(page.getByRole('meter')).toHaveAttribute('aria-valuenow', '7');
   await expect(page.locator('mark')).toHaveText(sentence);

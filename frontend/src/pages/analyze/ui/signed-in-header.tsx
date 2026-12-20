@@ -3,14 +3,15 @@
 import { useSession } from '@/entities/session';
 import { LogoutButton } from '@/features/logout';
 
+/** Who is signed in, and the way out. Sits in the page header. */
 export function SignedInHeader() {
   const user = useSession();
   return (
-    <header className="flex items-center justify-between gap-4">
-      <p>
-        Signed in as <strong>{user.email}</strong>
+    <div className="flex items-center gap-3">
+      <p className="hidden max-w-48 truncate text-sm text-white/75 lg:block">
+        Signed in as <strong className="font-semibold text-white">{user.email}</strong>
       </p>
       <LogoutButton />
-    </header>
+    </div>
   );
 }

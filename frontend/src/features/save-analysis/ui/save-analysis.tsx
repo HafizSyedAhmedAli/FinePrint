@@ -26,21 +26,35 @@ export function SaveAnalysis({ result }: { result: AnalysisResult }) {
     }
   }
 
-  if (status === 'saved') return <p role="status">Saved to your library.</p>;
+  if (status === 'saved')
+    return (
+      <p
+        role="status"
+        className="rounded-xl bg-[#34f5b4]/15 p-3 text-[#6dffd0] ring-1 ring-[#34f5b4]/40"
+      >
+        Saved to your library.
+      </p>
+    );
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-2">
       <TextField
+        variant="auth"
         label="Title"
         maxLength={200}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         error={error ?? undefined}
       />
-      <p className="text-sm">
+      <p className="text-sm text-white/70">
         Saving stores the score and the flagged sentences, not the whole document.
       </p>
-      <Button type="submit" disabled={status === 'busy'}>
+      <Button
+        type="submit"
+        variant="brand"
+        className="sm:w-auto sm:self-start sm:px-8"
+        disabled={status === 'busy'}
+      >
         Save to library
       </Button>
     </form>

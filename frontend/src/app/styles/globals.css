@@ -71,7 +71,7 @@ body {
     radial-gradient(60% 25% at 50% 100%, rgb(16 185 129 / 0.22), transparent 70%),
     linear-gradient(180deg, #04201a 0%, #031511 28%, #02100d 100%);
 }
-.fp-page > * {
+.fp-page > :not(header):not(.fp-backdrop) {
   position: relative;
   z-index: 1;
 }
@@ -289,4 +289,27 @@ body {
 
 details.fp-faq > summary::-webkit-details-marker {
   display: none;
+}
+
+/* The result view is shared with the light library pages; on the dark analyze page we only
+   adjust what is hard-coded for a white background. */
+.fp-results .border-neutral-400 {
+  border-color: rgb(255 255 255 / 0.22);
+}
+.fp-results button[aria-pressed='true'] {
+  background: #34f5b4;
+  border-color: #34f5b4;
+  color: #03140f;
+}
+.fp-results button[aria-pressed] {
+  color: inherit;
+}
+.fp-results button[aria-pressed='true'] {
+  color: #03140f;
+}
+.fp-results input[type='checkbox'] {
+  accent-color: #34f5b4;
+}
+.fp-results svg path[stroke='#d4d4d4'] {
+  stroke: rgb(255 255 255 / 0.16);
 }

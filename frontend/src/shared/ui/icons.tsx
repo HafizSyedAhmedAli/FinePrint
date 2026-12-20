@@ -148,3 +148,37 @@ export const UserPlus = (p: P) => (
     <path d="M3 20c0-3.9 3.1-6 7-6s7 2.1 7 6M19 8v6M16 11h6" />
   </Icon>
 );
+
+export const ChevronDown = (p: P) => (
+  <Icon {...p}>
+    <path d="M6 9l6 6 6-6" />
+  </Icon>
+);
+export const Clipboard = (p: P) => (
+  <Icon {...p}>
+    <rect x="5" y="4" width="14" height="17" rx="2" />
+    <path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 17.5h4" />
+  </Icon>
+);
+export const Info = (p: P) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8v.01" />
+  </Icon>
+);
+export const Translate = (p: P) => (
+  <Icon {...p}>
+    <path d="M3 6h9M7.5 4v2M5 6c.5 3 2.5 5.5 6 7M11 6c-.5 3-3 6-7 7.5M13 20l4-9 4 9M14.5 17h5" />
+  </Icon>
+);
+export const Close = (p: P) => (
+  <Icon {...p}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Icon>
+);
+export const FilePdf = (p: P) => (
+  <Icon {...p}>
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5M8.5 16h1.5a1.2 1.2 0 0 0 0-2.4H8.5V18M13 13.6V18h1a2.2 2.2 0 0 0 0-4.4z" />
+  </Icon>
+);

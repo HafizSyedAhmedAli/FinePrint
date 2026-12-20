@@ -1,5 +1,5 @@
 import { Backdrop } from './backdrop';
-import { AuthFooter } from './site-footer';
+import { SlimFooter } from './site-footer';
 import { SiteHeader } from './site-header';
 import { Bolt, Scales, ShieldCheck } from '@/shared/ui';
 import { ContractIllustration } from './contract-illustration';
@@ -69,7 +69,7 @@ export function AuthShell({ headline, tagline, children }: Props) {
           <div className="fp-glass fp-glow rounded-3xl p-7 sm:p-9">{children}</div>
         </section>
       </main>
-      <AuthFooter />
+      <SlimFooter />
     </div>
   );
 }

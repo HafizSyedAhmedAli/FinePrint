@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,23 +8,45 @@ vi.mock('@/entities/analysis', () => ({ analyze: (input: unknown) => analyze(inp
 import { AnalyzeForm } from './analyze-form';
 
 const longText = 'This subscription renews automatically. '.repeat(3);
+const pdf = () => new File(['%PDF-'], 'terms.pdf', { type: 'application/pdf' });
+
+const openPasteTab = () => userEvent.click(screen.getByRole('tab', { name: 'Paste Text' }));
 // Pasting is one event; typing 100+ characters key by key can exceed the timeout on slow machines.
 const pasteText = async (value: string) => {
-  await userEvent.click(screen.getByLabelText('Or paste the text'));
+  await openPasteTab();
+  await userEvent.click(screen.getByLabelText('Contract text'));
   await userEvent.paste(value);
 };
-const submit = () => userEvent.click(screen.getByRole('button', { name: 'Analyze' }));
+const submit = () => userEvent.click(screen.getByRole('button', { name: 'Analyze Document' }));
 
 describe('AnalyzeForm', () => {
   beforeEach(() => {
     analyze.mockReset();
   });
 
+  it('starts on the upload tab', () => {
+    render(<AnalyzeForm onResult={vi.fn()} />);
+    expect(screen.getByRole('tab', { name: 'Upload PDF' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByText('Drag and drop your PDF here')).toBeInTheDocument();
+    expect(screen.getByText('Supported: PDF files (max 10 MB)')).toBeInTheDocument();
+  });
+
   it('rejects short text without calling the API', async () => {
     render(<AnalyzeForm onResult={vi.fn()} />);
-    await userEvent.type(screen.getByLabelText('Or paste the text'), 'too short');
+    await openPasteTab();
+    await userEvent.type(screen.getByLabelText('Contract text'), 'too short');
     await submit();
     expect(screen.getByRole('alert')).toHaveTextContent('at least 100 characters');
+    expect(analyze).not.toHaveBeenCalled();
+  });
+
+  it('asks for a file when none was chosen', async () => {
+    render(<AnalyzeForm onResult={vi.fn()} />);
+    await submit();
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose a PDF');
     expect(analyze).not.toHaveBeenCalled();
   });
 
@@ -41,10 +63,45 @@ describe('AnalyzeForm', () => {
   it('sends the chosen PDF', async () => {
     analyze.mockResolvedValue({});
     render(<AnalyzeForm onResult={vi.fn()} />);
-    const file = new File(['%PDF-'], 'terms.pdf', { type: 'application/pdf' });
+    const file = pdf();
     await userEvent.upload(screen.getByLabelText('Upload a PDF'), file);
+    expect(screen.getByText('terms.pdf')).toBeInTheDocument();
     await submit();
     expect(analyze).toHaveBeenCalledWith(file);
+  });
+
+  it('accepts a PDF dropped on the zone', async () => {
+    render(<AnalyzeForm onResult={vi.fn()} />);
+    const zone = screen
+      .getByText('Drag and drop your PDF here')
+      .closest('div[data-dragging], div')!.parentElement!;
+    fireEvent.drop(zone, { dataTransfer: { files: [pdf()] } });
+    expect(await screen.findByText('terms.pdf')).toBeInTheDocument();
+  });
+
+  it('lets the person remove the chosen file', async () => {
+    render(<AnalyzeForm onResult={vi.fn()} />);
+    await userEvent.upload(screen.getByLabelText('Upload a PDF'), pdf());
+    await userEvent.click(screen.getByRole('button', { name: 'Remove file' }));
+    expect(screen.getByText('Drag and drop your PDF here')).toBeInTheDocument();
+  });
+
+  it('refuses a file that is too large without calling the API', async () => {
+    render(<AnalyzeForm onResult={vi.fn()} />);
+    const big = new File(['x'], 'big.pdf', { type: 'application/pdf' });
+    Object.defineProperty(big, 'size', { value: 11 * 1024 * 1024 });
+    await userEvent.upload(screen.getByLabelText('Upload a PDF'), big);
+    expect(screen.getByRole('alert')).toHaveTextContent('limit is 10 MB');
+    expect(screen.queryByText('big.pdf')).not.toBeInTheDocument();
+    expect(analyze).not.toHaveBeenCalled();
+  });
+
+  it('keeps the pasted text when switching tabs and back', async () => {
+    render(<AnalyzeForm onResult={vi.fn()} />);
+    await pasteText(longText);
+    await userEvent.click(screen.getByRole('tab', { name: 'Upload PDF' }));
+    await openPasteTab();
+    expect(screen.getByLabelText('Contract text')).toHaveValue(longText);
   });
 
   it('shows an error when the request fails', async () => {

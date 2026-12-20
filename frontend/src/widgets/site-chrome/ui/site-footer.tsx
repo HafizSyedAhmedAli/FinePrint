@@ -40,7 +40,7 @@ export function SiteFooter() {
 }
 
 /** Slim footer for the sign-in pages. */
-export function AuthFooter() {
+export function SlimFooter() {
   return (
     <footer className="border-t border-white/[0.08] bg-[#02100d]/60">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 text-sm text-white/70">

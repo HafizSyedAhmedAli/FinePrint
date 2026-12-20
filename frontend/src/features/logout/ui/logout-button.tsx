@@ -21,7 +21,7 @@ export function LogoutButton() {
   }
 
   return (
-    <Button type="button" onClick={onClick} disabled={pending}>
+    <Button type="button" variant="outline" onClick={onClick} disabled={pending}>
       Sign out
     </Button>
   );
