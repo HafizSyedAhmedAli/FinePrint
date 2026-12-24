@@ -1,20 +1,24 @@
 'use client';
 
-import Link from 'next/link';
 import { RequireAuth } from '@/entities/session';
-import { routes } from '@/shared/config';
+import { Backdrop, SignedInHeader, SiteHeader, SlimFooter } from '@/widgets/site-chrome';
+import { LibrarySidebar } from './library-sidebar';
 import { Library } from './library';
 
 export function LibraryPage() {
   return (
     <RequireAuth>
-      <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 p-8">
-        <Link href={routes.analyze} className="underline">
-          Analyze a document
-        </Link>
-        <h1 className="text-3xl font-bold">Your library</h1>
-        <Library />
-      </main>
+      <div className="fp-page flex flex-col">
+        <Backdrop />
+        <SiteHeader variant="app" trailing={<SignedInHeader />} />
+        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-5 py-10 lg:flex-row">
+          <LibrarySidebar />
+          <div className="min-w-0 flex-1">
+            <Library />
+          </div>
+        </main>
+        <SlimFooter />
+      </div>
     </RequireAuth>
   );
 }

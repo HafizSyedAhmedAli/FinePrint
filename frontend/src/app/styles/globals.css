@@ -313,3 +313,26 @@ details.fp-faq > summary::-webkit-details-marker {
 .fp-results svg path[stroke='#d4d4d4'] {
   stroke: rgb(255 255 255 / 0.16);
 }
+
+/* ------------------------------------------------------------------ */
+/* Saved report: "Download Report" opens the Print dialog, so on paper */
+/* the dark page becomes a plain black-on-white sheet.                 */
+/* ------------------------------------------------------------------ */
+@media print {
+  .fp-report > header,
+  .fp-report > footer,
+  .fp-report > .fp-backdrop {
+    display: none;
+  }
+  .fp-report,
+  .fp-report * {
+    color: #111 !important;
+    background: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    animation: none !important;
+  }
+  .fp-report svg path[stroke='currentColor'] {
+    stroke: #bbb;
+  }
+}

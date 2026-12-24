@@ -8,16 +8,16 @@ import {
   type Language,
   type Severity,
 } from '@/entities/analysis';
+import { formatSize, type SourceInfo } from '@/features/analyze-document';
 import { LanguageToggle } from '@/features/toggle-language';
 import { Checklist } from '@/widgets/analysis-summary';
 import {
   ClauseCards,
-  DocumentDetails,
+  DetailsCard,
   KeyFindings,
   RiskGauge,
   ScoreGuide,
-  type ResultSource,
-} from './result-sections';
+} from '@/widgets/analysis-result';
 
 const MARK: Record<Severity, string> = {
   LOW: 'bg-yellow-200 text-black',
@@ -25,7 +25,27 @@ const MARK: Record<Severity, string> = {
   HIGH: 'bg-red-300 text-black',
 };
 
+export type ResultSource = SourceInfo & { analyzedAt: Date };
+
 type Props = { result: AnalysisResult; source?: ResultSource };
+
+/** Only what is known: the file's name and size come from the browser, the page count from the server. */
+function detailRows(result: AnalysisResult, source: ResultSource | undefined, language: Language) {
+  const t = messages[language];
+  const when = source
+    ? new Intl.DateTimeFormat(language === 'ur' ? 'ur-PK' : 'en-GB', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(source.analyzedAt)
+    : '—';
+  const rows: [string, string][] = [
+    [t.fileName, source?.fileName ?? t.pastedText],
+    [t.pages, result.pageCount ? String(result.pageCount) : '—'],
+    [t.size, source?.fileSize != null ? formatSize(source.fileSize) : '—'],
+    [t.analyzedOn, when],
+  ];
+  return rows;
+}
 
 export function AnalysisResultView({ result, source }: Props) {
   const [language, setLanguage] = useState<Language>('en');
@@ -75,7 +95,7 @@ export function AnalysisResultView({ result, source }: Props) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <DocumentDetails result={result} source={source} language={language} />
+        <DetailsCard rows={detailRows(result, source, language)} language={language} />
         <ScoreGuide score={result.score} language={language} />
       </div>
 
@@ -102,3 +122,7 @@ export function AnalysisResultView({ result, source }: Props) {
     </section>
   );
 }
+
+export { AnalyzeAnotherBanner } from './ui/analyze-another-banner';
+export { ClauseCards, DetailsCard, KeyFindings, RiskGauge, ScoreGuide } from './ui/result-sections';
+export { CategoryIcon } from './ui/category-icons';

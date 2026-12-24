@@ -15,6 +15,9 @@ type Messages = {
   size: string;
   analyzedOn: string;
   pastedText: string;
+  source: string;
+  savedOn: string;
+  checkedWith: string;
   guideHeading: string;
   guideNote: string;
   verdict: Record<ScoreLabel, string>;
@@ -53,6 +56,9 @@ const en: Messages = {
   size: 'Size',
   analyzedOn: 'Analyzed on',
   pastedText: 'Pasted text',
+  source: 'Source',
+  savedOn: 'Saved on',
+  checkedWith: 'Checked with',
   guideHeading: 'Risk Score Guide',
   guideNote: 'A higher score means more risk.',
   verdict: {
@@ -140,6 +146,9 @@ const ur: Messages = {
   size: 'سائز',
   analyzedOn: 'تجزیے کا وقت',
   pastedText: 'چسپاں کیا گیا متن',
+  source: 'ماخذ',
+  savedOn: 'محفوظ کیا گیا',
+  checkedWith: 'جانچ کا طریقہ',
   guideHeading: 'اسکور گائیڈ',
   guideNote: 'زیادہ اسکور کا مطلب زیادہ خطرہ ہے۔',
   verdict: {

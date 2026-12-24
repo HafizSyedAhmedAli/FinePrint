@@ -8,12 +8,11 @@ import { AnalyzeForm, type SourceInfo } from '@/features/analyze-document';
 import { SaveAnalysis } from '@/features/save-analysis';
 import { routes } from '@/shared/config';
 import { Bolt, Clipboard, ShieldCheck, Translate } from '@/shared/ui';
-import { Backdrop, SiteHeader, SlimFooter } from '@/widgets/site-chrome';
-import { AnalysisResultView } from './analysis-result';
-import { PrivacyStrip, AnalyzeAnotherBanner } from './page-sections';
-import type { ResultSource } from './result-sections';
+import { Backdrop, SignedInHeader, SiteHeader, SlimFooter } from '@/widgets/site-chrome';
+import { AnalyzeAnotherBanner } from '@/widgets/analysis-result';
+import { AnalysisResultView, type ResultSource } from './analysis-result';
+import { PrivacyStrip } from './page-sections';
 import { AnalyzeIllustration } from './analyze-illustration';
-import { SignedInHeader } from './signed-in-header';
 
 const POINTS = [
   { icon: ShieldCheck, title: 'Your Privacy First', text: 'Documents are not stored by default.' },

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
   getScoreLabel,
   messages,
@@ -8,7 +9,6 @@ import {
   type ScoreLabel,
   type Severity,
 } from '@/entities/analysis';
-import { formatSize, type SourceInfo } from '@/features/analyze-document';
 import { CategoryIcon } from './category-icons';
 
 type Result = Pick<AnalysisResult, 'findings' | 'explanations'>;
@@ -139,7 +139,11 @@ export function KeyFindings({ result, language }: { result: Result } & Props) {
   );
 }
 
-export function ClauseCards({ result, language }: { result: Result } & Props) {
+export function ClauseCards({
+  result,
+  language,
+  action,
+}: { result: Result; action?: ReactNode } & Props) {
   const t = messages[language];
   if (result.findings.length === 0) return null;
   const codes = (list: string[]) =>
@@ -147,7 +151,10 @@ export function ClauseCards({ result, language }: { result: Result } & Props) {
 
   return (
     <div className="fp-glass flex flex-col gap-4 rounded-3xl p-6 sm:p-8">
-      <h2 className="text-2xl font-bold">{t.clausesHeading}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold">{t.clausesHeading}</h2>
+        {action}
+      </div>
       <ul className="flex flex-col gap-4">
         {result.findings.map((f) => {
           const explanation = (result.explanations ?? []).find(
@@ -199,26 +206,9 @@ export function ClauseCards({ result, language }: { result: Result } & Props) {
   );
 }
 
-export type ResultSource = SourceInfo & { analyzedAt: Date };
-
-export function DocumentDetails({
-  result,
-  source,
-  language,
-}: { result: Pick<AnalysisResult, 'text' | 'pageCount'>; source?: ResultSource } & Props) {
+/** A titled card of label/value rows. The page decides which rows it can honestly show. */
+export function DetailsCard({ rows, language }: { rows: [string, string][] } & Props) {
   const t = messages[language];
-  const when = source
-    ? new Intl.DateTimeFormat(language === 'ur' ? 'ur-PK' : 'en-GB', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(source.analyzedAt)
-    : '—';
-  const rows: [string, string][] = [
-    [t.fileName, source?.fileName ?? t.pastedText],
-    [t.pages, result.pageCount ? String(result.pageCount) : '—'],
-    [t.size, source?.fileSize != null ? formatSize(source.fileSize) : '—'],
-    [t.analyzedOn, when],
-  ];
   return (
     <div className={`${CARD} p-5`}>
       <h2 className="mb-3 text-xl font-bold">{t.detailsHeading}</h2>
