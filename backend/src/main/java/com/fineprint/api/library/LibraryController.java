@@ -97,10 +97,16 @@ public class LibraryController {
         library.count(user));
   }
 
-  /** Someone else's analysis gives the same 404 as a missing one. */
+  /**
+   * Someone else's analysis gives the same 404 as a missing one. One that cannot be decrypted gives
+   * 409 with a message, so the page can say so and offer to delete it.
+   */
   @GetMapping("/analyses/{id}")
   public SavedDetail get(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
     SavedSummary summary = library.find(userId(jwt), id).orElseThrow(NotFound::new);
+    if (!summary.readable()) {
+      throw new UnreadableAnalysisException();
+    }
     List<Finding> findings = library.findings(id);
     return new SavedDetail(summary, findings, explanations.forFindings(findings));
   }

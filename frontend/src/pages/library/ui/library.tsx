@@ -6,6 +6,7 @@ import {
   deleteMyData,
   deleteSaved,
   getSaved,
+  isUnreadable,
   listSaved,
   type LibraryPage,
   type SavedDetail,
@@ -55,7 +56,12 @@ export function Library() {
 
   const remove = (id: string, title: string) =>
     run(async () => {
-      if (!window.confirm(`Delete "${title}"?`)) return;
+      if (
+        !window.confirm(
+          title ? `Delete "${title}"?` : 'Delete this analysis that cannot be opened?',
+        )
+      )
+        return;
       await deleteSaved(id);
       if (open?.summary.id === id) setOpen(null);
       setVersion((v) => v + 1);
@@ -80,6 +86,8 @@ export function Library() {
   // The list is paged by the server, so the search narrows the page that is on screen.
   const needle = query.trim().toLowerCase();
   const shown = (data?.items ?? []).filter((i) => i.title.toLowerCase().includes(needle));
+  // Counted on the whole page, not on what the search leaves on screen.
+  const unreadable = (data?.items ?? []).filter(isUnreadable).length;
 
   return (
     <div className="flex flex-col gap-6">
@@ -124,6 +132,20 @@ export function Library() {
       )}
       {data && data.total > 0 && shown.length === 0 && (
         <p>No saved analysis on this page matches “{query.trim()}”.</p>
+      )}
+
+      {unreadable > 0 && (
+        <p
+          role="status"
+          className="rounded-2xl bg-amber-400/10 p-4 text-sm text-amber-100 ring-1 ring-amber-300/30"
+        >
+          {unreadable === 1
+            ? '1 saved analysis on this page can’t be opened'
+            : `${unreadable} saved analyses on this page can’t be opened`}
+          . {unreadable === 1 ? 'It was' : 'They were'} saved with a different encryption key, or
+          the data is damaged. Your other analyses are not affected, and you can delete{' '}
+          {unreadable === 1 ? 'it' : 'them'}.
+        </p>
       )}
 
       <ul className="flex flex-col gap-4">

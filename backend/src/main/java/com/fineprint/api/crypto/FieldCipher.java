@@ -60,6 +60,9 @@ public class FieldCipher {
     }
   }
 
+  /**
+   * @throws UnreadableValueException when the value cannot be read with this key
+   */
   public String decrypt(String stored, String context) {
     if (!stored.startsWith(PREFIX)) {
       return stored;
@@ -67,7 +70,7 @@ public class FieldCipher {
     try {
       byte[] all = Base64.getDecoder().decode(stored.substring(PREFIX.length()));
       if (all.length < NONCE_BYTES + TAG_BITS / 8) {
-        throw new IllegalStateException("Stored value is too short to be valid");
+        throw new UnreadableValueException("Stored value is too short to be valid", null);
       }
       Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
       cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, all, 0, NONCE_BYTES));
@@ -76,7 +79,7 @@ public class FieldCipher {
       return new String(plain, StandardCharsets.UTF_8);
     } catch (GeneralSecurityException | IllegalArgumentException e) {
       // The message never contains the value or the key.
-      throw new IllegalStateException("Could not decrypt a stored value", e);
+      throw new UnreadableValueException("Could not decrypt a stored value", e);
     }
   }
 }

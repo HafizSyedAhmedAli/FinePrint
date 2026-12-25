@@ -10,7 +10,15 @@ export type SavedSummary = {
   classifierVersion: string;
   rulesetVersion: string;
   createdAt: string;
+  /**
+   * False when the server could not decrypt the title (saved with another key, or damaged). The
+   * title is then empty and the analysis cannot be opened, only deleted. Missing means readable,
+   * so an older server keeps working.
+   */
+  readable?: boolean;
 };
+
+export const isUnreadable = (item: Pick<SavedSummary, 'readable'>) => item.readable === false;
 
 export type LibraryPage = { items: SavedSummary[]; page: number; size: number; total: number };
 

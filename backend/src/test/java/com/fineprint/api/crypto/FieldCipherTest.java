@@ -66,6 +66,24 @@ class FieldCipherTest {
   }
 
   @Test
+  void aValueSavedWithAnotherKeyIsReportedAsUnreadable() {
+    String stored = cipher.encrypt("secret", "x");
+    FieldCipher other = new FieldCipher(new CryptoProperties(OTHER_KEY));
+
+    assertThatThrownBy(() -> other.decrypt(stored, "x"))
+        .isInstanceOf(UnreadableValueException.class)
+        .isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
+  void damagedStoredValuesAreUnreadableNotUnexpectedErrors() {
+    assertThatThrownBy(() -> cipher.decrypt("enc:v1:!!!not-base64!!!", "x"))
+        .isInstanceOf(UnreadableValueException.class);
+    assertThatThrownBy(() -> cipher.decrypt("enc:v1:AAAA", "x"))
+        .isInstanceOf(UnreadableValueException.class);
+  }
+
+  @Test
   void errorsNeverContainTheSecretText() {
     String stored = cipher.encrypt("zebra-marker-9c1", "x");
 

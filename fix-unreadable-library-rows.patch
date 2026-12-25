@@ -1,0 +1,814 @@
+From 586689f02e7b05bea01dafacccfc34b4fbe0c214 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 11:16:06 +0000
+Subject: [PATCH] fix(library): list the rest of the library when a saved
+ analysis cannot be decrypted
+
+A row saved with another encryption key made GET /me/analyses fail with 500, so the
+whole library page failed. The cipher now throws UnreadableValueException, the
+repository marks such a row readable=false (empty title) instead of failing, opening
+it or its report gives 409 with a message, the export lists it without text, and it can
+still be deleted. The library page shows it as 'Can't be opened' with only Delete,
+and a notice explains why.
+---
+ .../com/fineprint/api/crypto/FieldCipher.java |   7 +-
+ .../api/crypto/UnreadableValueException.java  |  13 ++
+ .../api/library/LibraryController.java        |   8 +-
+ .../api/library/LibraryRepository.java        |  64 ++++--
+ .../api/library/ReportController.java         |  22 +-
+ .../fineprint/api/library/SavedSummary.java   |  15 +-
+ .../library/UnreadableAnalysisException.java  |  15 ++
+ .../fineprint/api/crypto/FieldCipherTest.java |  18 ++
+ .../api/library/UnreadableRowsIT.java         | 188 ++++++++++++++++++
+ frontend/src/entities/analysis/index.ts       |   2 +-
+ .../entities/analysis/model/library.test.ts   |  13 ++
+ .../src/entities/analysis/model/library.ts    |   8 +
+ .../src/pages/library/ui/library-item.tsx     |  44 +++-
+ .../src/pages/library/ui/library.test.tsx     |  79 ++++++++
+ frontend/src/pages/library/ui/library.tsx     |  24 ++-
+ 15 files changed, 492 insertions(+), 28 deletions(-)
+ create mode 100644 backend/src/main/java/com/fineprint/api/crypto/UnreadableValueException.java
+ create mode 100644 backend/src/main/java/com/fineprint/api/library/UnreadableAnalysisException.java
+ create mode 100644 backend/src/test/java/com/fineprint/api/library/UnreadableRowsIT.java
+ create mode 100644 frontend/src/entities/analysis/model/library.test.ts
+
+diff --git a/backend/src/main/java/com/fineprint/api/crypto/FieldCipher.java b/backend/src/main/java/com/fineprint/api/crypto/FieldCipher.java
+index 6c26f00..5018cfb 100644
+--- a/backend/src/main/java/com/fineprint/api/crypto/FieldCipher.java
++++ b/backend/src/main/java/com/fineprint/api/crypto/FieldCipher.java
+@@ -60,6 +60,9 @@ public class FieldCipher {
+     }
+   }
+ 
++  /**
++   * @throws UnreadableValueException when the value cannot be read with this key
++   */
+   public String decrypt(String stored, String context) {
+     if (!stored.startsWith(PREFIX)) {
+       return stored;
+@@ -67,7 +70,7 @@ public class FieldCipher {
+     try {
+       byte[] all = Base64.getDecoder().decode(stored.substring(PREFIX.length()));
+       if (all.length < NONCE_BYTES + TAG_BITS / 8) {
+-        throw new IllegalStateException("Stored value is too short to be valid");
++        throw new UnreadableValueException("Stored value is too short to be valid", null);
+       }
+       Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+       cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, all, 0, NONCE_BYTES));
+@@ -76,7 +79,7 @@ public class FieldCipher {
+       return new String(plain, StandardCharsets.UTF_8);
+     } catch (GeneralSecurityException | IllegalArgumentException e) {
+       // The message never contains the value or the key.
+-      throw new IllegalStateException("Could not decrypt a stored value", e);
++      throw new UnreadableValueException("Could not decrypt a stored value", e);
+     }
+   }
+ }
+diff --git a/backend/src/main/java/com/fineprint/api/crypto/UnreadableValueException.java b/backend/src/main/java/com/fineprint/api/crypto/UnreadableValueException.java
+new file mode 100644
+index 0000000..ef7049f
+--- /dev/null
++++ b/backend/src/main/java/com/fineprint/api/crypto/UnreadableValueException.java
+@@ -0,0 +1,13 @@
++package com.fineprint.api.crypto;
++
++/**
++ * A stored value could not be decrypted: it was saved with a different key, the data is damaged,
++ * or it was moved to another row. It is an {@link IllegalStateException}, so code that already
++ * catches that keeps working. The message never contains the value or the key.
++ */
++public class UnreadableValueException extends IllegalStateException {
++
++  public UnreadableValueException(String message, Throwable cause) {
++    super(message, cause);
++  }
++}
+diff --git a/backend/src/main/java/com/fineprint/api/library/LibraryController.java b/backend/src/main/java/com/fineprint/api/library/LibraryController.java
+index 78364bb..7659920 100644
+--- a/backend/src/main/java/com/fineprint/api/library/LibraryController.java
++++ b/backend/src/main/java/com/fineprint/api/library/LibraryController.java
+@@ -97,10 +97,16 @@ public class LibraryController {
+         library.count(user));
+   }
+ 
+-  /** Someone else's analysis gives the same 404 as a missing one. */
++  /**
++   * Someone else's analysis gives the same 404 as a missing one. One that cannot be decrypted gives
++   * 409 with a message, so the page can say so and offer to delete it.
++   */
+   @GetMapping("/analyses/{id}")
+   public SavedDetail get(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+     SavedSummary summary = library.find(userId(jwt), id).orElseThrow(NotFound::new);
++    if (!summary.readable()) {
++      throw new UnreadableAnalysisException();
++    }
+     List<Finding> findings = library.findings(id);
+     return new SavedDetail(summary, findings, explanations.forFindings(findings));
+   }
+diff --git a/backend/src/main/java/com/fineprint/api/library/LibraryRepository.java b/backend/src/main/java/com/fineprint/api/library/LibraryRepository.java
+index 4189681..edcb62a 100644
+--- a/backend/src/main/java/com/fineprint/api/library/LibraryRepository.java
++++ b/backend/src/main/java/com/fineprint/api/library/LibraryRepository.java
+@@ -3,6 +3,7 @@ package com.fineprint.api.library;
+ import com.fineprint.api.analysis.AnalysisResult;
+ import com.fineprint.api.analysis.Finding;
+ import com.fineprint.api.crypto.FieldCipher;
++import com.fineprint.api.crypto.UnreadableValueException;
+ import com.fineprint.api.ingestion.SourceType;
+ import com.fineprint.api.scoring.Category;
+ import com.fineprint.api.scoring.Severity;
+@@ -13,6 +14,8 @@ import java.util.Arrays;
+ import java.util.List;
+ import java.util.Optional;
+ import java.util.UUID;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ import org.springframework.jdbc.core.simple.JdbcClient;
+ import org.springframework.stereotype.Repository;
+ 
+@@ -20,6 +23,8 @@ import org.springframework.stereotype.Repository;
+ @Repository
+ public class LibraryRepository {
+ 
++  private static final Logger log = LoggerFactory.getLogger(LibraryRepository.class);
++
+   private static final String SUMMARY =
+       "SELECT id, title, source_type, score, classifier_version, ruleset_version, created_at "
+           + "FROM analyses";
+@@ -102,24 +107,33 @@ public class LibraryRepository {
+         .optional();
+   }
+ 
+-  /** Call only after {@link #find} has confirmed who owns the analysis. */
++  /**
++   * Call only after {@link #find} has confirmed who owns the analysis.
++   *
++   * @throws UnreadableAnalysisException when the encrypted evidence cannot be read
++   */
+   public List<Finding> findings(UUID analysisId) {
+-    return jdbc.sql("SELECT * FROM findings WHERE analysis_id = ? ORDER BY evidence_start, id")
+-        .param(analysisId)
+-        .query(
+-            (rs, row) ->
+-                new Finding(
+-                    Category.valueOf(rs.getString("category")),
+-                    Severity.valueOf(rs.getString("severity")),
+-                    rs.getDouble("confidence"),
+-                    rs.getInt("clause_position"),
+-                    rs.getInt("evidence_start"),
+-                    rs.getInt("evidence_end"),
+-                    cipher.decrypt(rs.getString("evidence_text"), analysisId.toString()),
+-                    codes(rs.getString("reasons")),
+-                    codes(rs.getString("safeguards")),
+-                    rs.getBoolean("counted_in_score")))
+-        .list();
++    try {
++      return jdbc.sql("SELECT * FROM findings WHERE analysis_id = ? ORDER BY evidence_start, id")
++          .param(analysisId)
++          .query(
++              (rs, row) ->
++                  new Finding(
++                      Category.valueOf(rs.getString("category")),
++                      Severity.valueOf(rs.getString("severity")),
++                      rs.getDouble("confidence"),
++                      rs.getInt("clause_position"),
++                      rs.getInt("evidence_start"),
++                      rs.getInt("evidence_end"),
++                      cipher.decrypt(rs.getString("evidence_text"), analysisId.toString()),
++                      codes(rs.getString("reasons")),
++                      codes(rs.getString("safeguards")),
++                      rs.getBoolean("counted_in_score")))
++          .list();
++    } catch (UnreadableValueException e) {
++      log.warn("Findings of saved analysis {} could not be decrypted", analysisId);
++      throw new UnreadableAnalysisException();
++    }
+   }
+ 
+   /** Findings go with it through the cascade. */
+@@ -132,16 +146,28 @@ public class LibraryRepository {
+     jdbc.sql("DELETE FROM analyses WHERE user_id = ?").param(userId).update();
+   }
+ 
++  /** A title that cannot be decrypted must not break the whole list: the row is marked instead. */
+   private SavedSummary summary(ResultSet rs) throws SQLException {
+     UUID id = rs.getObject("id", UUID.class);
++    String title;
++    boolean readable = true;
++    try {
++      title = cipher.decrypt(rs.getString("title"), id.toString());
++    } catch (UnreadableValueException e) {
++      // Say which row, never what was in it.
++      log.warn("Saved analysis {} could not be decrypted: another key or damaged data", id);
++      title = "";
++      readable = false;
++    }
+     return new SavedSummary(
+         id,
+-        cipher.decrypt(rs.getString("title"), id.toString()),
++        title,
+         SourceType.valueOf(rs.getString("source_type")),
+         rs.getInt("score"),
+         rs.getString("classifier_version"),
+         rs.getString("ruleset_version"),
+-        rs.getObject("created_at", OffsetDateTime.class).toInstant());
++        rs.getObject("created_at", OffsetDateTime.class).toInstant(),
++        readable);
+   }
+ 
+   private static List<String> codes(String joined) {
+diff --git a/backend/src/main/java/com/fineprint/api/library/ReportController.java b/backend/src/main/java/com/fineprint/api/library/ReportController.java
+index a2cd9df..c7fc39f 100644
+--- a/backend/src/main/java/com/fineprint/api/library/ReportController.java
++++ b/backend/src/main/java/com/fineprint/api/library/ReportController.java
+@@ -50,24 +50,44 @@ public class ReportController {
+   public ResponseEntity<Report> report(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+     SavedSummary summary =
+         library.find(userId(jwt), id).orElseThrow(LibraryController.NotFound::new);
++    if (!summary.readable()) {
++      throw new UnreadableAnalysisException();
++    }
+     return download("fineprint-report-" + id + ".json", report(summary));
+   }
+ 
+   @GetMapping("/export")
+   public ResponseEntity<DataExport> export(@AuthenticationPrincipal Jwt jwt) {
+-    List<Report> all = library.listAll(userId(jwt)).stream().map(this::report).toList();
++    List<Report> all =
++        library.listAll(userId(jwt)).stream().map(this::reportOrPlaceholder).toList();
+     return download(
+         "fineprint-export.json",
+         new DataExport(
+             jwt.getClaimAsString("email"), clock.instant(), AnalysisService.DISCLAIMER, all));
+   }
+ 
++  /** Throws {@link UnreadableAnalysisException} when the evidence cannot be decrypted. */
+   private Report report(SavedSummary summary) {
+     List<Finding> findings = library.findings(summary.id());
+     return new Report(
+         summary, AnalysisService.DISCLAIMER, findings, explanations.forFindings(findings));
+   }
+ 
++  /**
++   * The export lists everything stored. An analysis that cannot be read is still listed, with its
++   * score and dates and no text, so one bad row does not stop the person from exporting the rest.
++   */
++  private Report reportOrPlaceholder(SavedSummary summary) {
++    if (summary.readable()) {
++      try {
++        return report(summary);
++      } catch (UnreadableAnalysisException e) {
++        // Listed as unreadable below.
++      }
++    }
++    return new Report(summary.unreadable(), AnalysisService.DISCLAIMER, List.of(), List.of());
++  }
++
+   private static <T> ResponseEntity<T> download(String filename, T body) {
+     return ResponseEntity.ok()
+         .header(
+diff --git a/backend/src/main/java/com/fineprint/api/library/SavedSummary.java b/backend/src/main/java/com/fineprint/api/library/SavedSummary.java
+index ef2689b..f86642c 100644
+--- a/backend/src/main/java/com/fineprint/api/library/SavedSummary.java
++++ b/backend/src/main/java/com/fineprint/api/library/SavedSummary.java
+@@ -4,6 +4,11 @@ import com.fineprint.api.ingestion.SourceType;
+ import java.time.Instant;
+ import java.util.UUID;
+ 
++/**
++ * {@code readable} is false when the encrypted title cannot be decrypted, for example because the
++ * row was saved with a different key. The title is then empty. The score, dates and versions are
++ * not encrypted, so they are still shown, and the row can still be deleted.
++ */
+ public record SavedSummary(
+     UUID id,
+     String title,
+@@ -11,4 +16,12 @@ public record SavedSummary(
+     int score,
+     String classifierVersion,
+     String rulesetVersion,
+-    Instant createdAt) {}
++    Instant createdAt,
++    boolean readable) {
++
++  /** The same row, marked as one whose text cannot be read. */
++  SavedSummary unreadable() {
++    return new SavedSummary(
++        id, "", sourceType, score, classifierVersion, rulesetVersion, createdAt, false);
++  }
++}
+diff --git a/backend/src/main/java/com/fineprint/api/library/UnreadableAnalysisException.java b/backend/src/main/java/com/fineprint/api/library/UnreadableAnalysisException.java
+new file mode 100644
+index 0000000..48ae007
+--- /dev/null
++++ b/backend/src/main/java/com/fineprint/api/library/UnreadableAnalysisException.java
+@@ -0,0 +1,15 @@
++package com.fineprint.api.library;
++
++import com.fineprint.api.common.ApiException;
++import org.springframework.http.HttpStatus;
++
++/** A saved analysis exists but its encrypted text cannot be read. Deleting it still works. */
++class UnreadableAnalysisException extends ApiException {
++
++  UnreadableAnalysisException() {
++    super(
++        HttpStatus.CONFLICT,
++        "This saved analysis cannot be opened. It was saved with a different encryption key or"
++            + " the data is damaged. You can still delete it.");
++  }
++}
+diff --git a/backend/src/test/java/com/fineprint/api/crypto/FieldCipherTest.java b/backend/src/test/java/com/fineprint/api/crypto/FieldCipherTest.java
+index b28e78e..ff92ae2 100644
+--- a/backend/src/test/java/com/fineprint/api/crypto/FieldCipherTest.java
++++ b/backend/src/test/java/com/fineprint/api/crypto/FieldCipherTest.java
+@@ -65,6 +65,24 @@ class FieldCipherTest {
+     assertThatThrownBy(() -> other.decrypt(stored, "x")).isInstanceOf(IllegalStateException.class);
+   }
+ 
++  @Test
++  void aValueSavedWithAnotherKeyIsReportedAsUnreadable() {
++    String stored = cipher.encrypt("secret", "x");
++    FieldCipher other = new FieldCipher(new CryptoProperties(OTHER_KEY));
++
++    assertThatThrownBy(() -> other.decrypt(stored, "x"))
++        .isInstanceOf(UnreadableValueException.class)
++        .isInstanceOf(IllegalStateException.class);
++  }
++
++  @Test
++  void damagedStoredValuesAreUnreadableNotUnexpectedErrors() {
++    assertThatThrownBy(() -> cipher.decrypt("enc:v1:!!!not-base64!!!", "x"))
++        .isInstanceOf(UnreadableValueException.class);
++    assertThatThrownBy(() -> cipher.decrypt("enc:v1:AAAA", "x"))
++        .isInstanceOf(UnreadableValueException.class);
++  }
++
+   @Test
+   void errorsNeverContainTheSecretText() {
+     String stored = cipher.encrypt("zebra-marker-9c1", "x");
+diff --git a/backend/src/test/java/com/fineprint/api/library/UnreadableRowsIT.java b/backend/src/test/java/com/fineprint/api/library/UnreadableRowsIT.java
+new file mode 100644
+index 0000000..8c07514
+--- /dev/null
++++ b/backend/src/test/java/com/fineprint/api/library/UnreadableRowsIT.java
+@@ -0,0 +1,188 @@
++package com.fineprint.api.library;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.hamcrest.Matchers.containsString;
++import static org.hamcrest.Matchers.hasItem;
++import static org.springframework.http.MediaType.APPLICATION_JSON;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++import com.fineprint.api.IntegrationTest;
++import com.fineprint.api.crypto.CryptoProperties;
++import com.fineprint.api.crypto.FieldCipher;
++import com.fineprint.api.user.Role;
++import com.fineprint.api.user.User;
++import com.fineprint.api.user.UserRepository;
++import com.jayway.jsonpath.JsonPath;
++import jakarta.servlet.http.Cookie;
++import java.time.Instant;
++import java.util.Base64;
++import java.util.List;
++import java.util.UUID;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.security.crypto.password.PasswordEncoder;
++import org.springframework.test.web.servlet.MockMvc;
++
++/**
++ * Rows saved with another encryption key (for example by an earlier setup) cannot be read. They
++ * must not break the library, the export or deleting: only that row is marked and left closed.
++ */
++@IntegrationTest
++class UnreadableRowsIT {
++
++  private static final String URL = "/api/v1/me/analyses";
++  private static final String PASSWORD = "correct-horse-battery";
++  private static final String BODY =
++      "{\"title\":\"Readable terms\",\"sourceType\":\"TEXT\",\"text\":\""
++          + "Your subscription renews automatically every month until it ends. "
++          + "We sell your personal information to advertisers.\"}";
++
++  /** A key other than the one the application runs with. */
++  private static final String OTHER_KEY =
++      Base64.getEncoder().encodeToString("another-key-of-32-bytes-01234567".getBytes());
++
++  private final FieldCipher otherCipher = new FieldCipher(new CryptoProperties(OTHER_KEY));
++
++  @Autowired MockMvc mvc;
++  @Autowired UserRepository users;
++  @Autowired PasswordEncoder encoder;
++  @Autowired JdbcClient jdbc;
++
++  @Test
++  void theListStillLoadsAndMarksTheUnreadableRow() throws Exception {
++    User user = newUser();
++    Cookie owner = login(user.getEmail());
++    String good = save(owner);
++    UUID bad = insertUnreadable(user);
++
++    mvc.perform(get(URL).cookie(owner))
++        .andExpect(status().isOk())
++        .andExpect(jsonPath("$.total").value(2))
++        .andExpect(jsonPath("$.items[?(@.readable == false)].id").value(hasItem(bad.toString())))
++        .andExpect(jsonPath("$.items[?(@.readable == false)].title").value(hasItem("")))
++        .andExpect(jsonPath("$.items[?(@.readable == true)].id").value(hasItem(good)))
++        .andExpect(
++            jsonPath("$.items[?(@.readable == true)].title").value(hasItem("Readable terms")));
++  }
++
++  @Test
++  void openingAnUnreadableAnalysisSaysSoInsteadOfFailing() throws Exception {
++    User user = newUser();
++    Cookie owner = login(user.getEmail());
++    UUID bad = insertUnreadable(user);
++
++    mvc.perform(get(URL + "/" + bad).cookie(owner))
++        .andExpect(status().isConflict())
++        .andExpect(jsonPath("$.detail").value(containsString("cannot be opened")));
++    mvc.perform(get(URL + "/" + bad + "/report.json").cookie(owner))
++        .andExpect(status().isConflict());
++  }
++
++  @Test
++  void theOtherAnalysesStillOpen() throws Exception {
++    User user = newUser();
++    Cookie owner = login(user.getEmail());
++    String good = save(owner);
++    insertUnreadable(user);
++
++    mvc.perform(get(URL + "/" + good).cookie(owner))
++        .andExpect(status().isOk())
++        .andExpect(jsonPath("$.summary.readable").value(true))
++        .andExpect(jsonPath("$.summary.title").value("Readable terms"))
++        .andExpect(jsonPath("$.findings.length()").value(2));
++  }
++
++  @Test
++  void theExportStillWorksAndListsTheUnreadableRowWithoutText() throws Exception {
++    User user = newUser();
++    Cookie owner = login(user.getEmail());
++    save(owner);
++    insertUnreadable(user);
++
++    String body =
++        mvc.perform(get("/api/v1/me/export").cookie(owner))
++            .andExpect(status().isOk())
++            .andReturn()
++            .getResponse()
++            .getContentAsString();
++
++    List<Boolean> readable = JsonPath.read(body, "$.analyses[*].summary.readable");
++    List<Object> unreadableFindings =
++        JsonPath.read(body, "$.analyses[?(@.summary.readable == false)].findings[*]");
++    List<Object> readableFindings =
++        JsonPath.read(body, "$.analyses[?(@.summary.readable == true)].findings[*]");
++    assertThat(readable).containsExactlyInAnyOrder(true, false);
++    assertThat(unreadableFindings).isEmpty();
++    assertThat(readableFindings).hasSize(2);
++  }
++
++  @Test
++  void anUnreadableAnalysisCanStillBeDeleted() throws Exception {
++    User user = newUser();
++    Cookie owner = login(user.getEmail());
++    save(owner);
++    UUID bad = insertUnreadable(user);
++
++    mvc.perform(delete(URL + "/" + bad).cookie(owner)).andExpect(status().isNoContent());
++
++    mvc.perform(get(URL).cookie(owner))
++        .andExpect(status().isOk())
++        .andExpect(jsonPath("$.total").value(1))
++        .andExpect(jsonPath("$.items[0].readable").value(true));
++    assertThat(
++            jdbc.sql("SELECT count(*) FROM findings WHERE analysis_id = ?")
++                .param(bad)
++                .query(Long.class)
++                .single())
++        .isZero();
++  }
++
++  /** A saved analysis whose title and evidence were encrypted with {@link #OTHER_KEY}. */
++  private UUID insertUnreadable(User user) {
++    UUID id = UUID.randomUUID();
++    jdbc.sql(
++            "INSERT INTO analyses (id, user_id, title, source_type, text_hash, classifier_version,"
++                + " ruleset_version, score) VALUES (?, ?, ?, 'TEXT', 'h', 'c-1', 'r-1', 7)")
++        .params(id, user.getId(), otherCipher.encrypt("Old secret title", id.toString()))
++        .update();
++    jdbc.sql(
++            "INSERT INTO findings (analysis_id, category, severity, confidence, clause_position,"
++                + " evidence_start, evidence_end, evidence_text, reasons, safeguards,"
++                + " counted_in_score) VALUES (?, 'AUTO_RENEWAL', 'HIGH', 0.6, 0, 0, 20, ?,"
++                + " 'AUTO_RENEWS', '', true)")
++        .params(id, otherCipher.encrypt("It renews automatically.", id.toString()))
++        .update();
++    return id;
++  }
++
++  private String save(Cookie cookie) throws Exception {
++    String response =
++        mvc.perform(post(URL).cookie(cookie).contentType(APPLICATION_JSON).content(BODY))
++            .andExpect(status().isCreated())
++            .andReturn()
++            .getResponse()
++            .getContentAsString();
++    return JsonPath.read(response, "$.id");
++  }
++
++  private User newUser() {
++    String email = "unreadable-" + UUID.randomUUID() + "@example.com";
++    return users.save(User.create(email, encoder.encode(PASSWORD), Role.USER, Instant.now()));
++  }
++
++  private Cookie login(String email) throws Exception {
++    return mvc.perform(
++            post("/api/v1/auth/login")
++                .contentType(APPLICATION_JSON)
++                .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
++        .andExpect(status().isOk())
++        .andReturn()
++        .getResponse()
++        .getCookie("access_token");
++  }
++}
+diff --git a/frontend/src/entities/analysis/index.ts b/frontend/src/entities/analysis/index.ts
+index 2194982..d0a2404 100644
+--- a/frontend/src/entities/analysis/index.ts
++++ b/frontend/src/entities/analysis/index.ts
+@@ -13,4 +13,4 @@ export type {
+ } from './model/types';
+ export { deleteMyData, deleteSaved, getSaved, listSaved, saveAnalysis } from './api/library';
+ export type { LibraryPage, SavedDetail, SavedSummary, SourceType } from './model/library';
+-export { isStandIn } from './model/library';
++export { isStandIn, isUnreadable } from './model/library';
+diff --git a/frontend/src/entities/analysis/model/library.test.ts b/frontend/src/entities/analysis/model/library.test.ts
+new file mode 100644
+index 0000000..77dc084
+--- /dev/null
++++ b/frontend/src/entities/analysis/model/library.test.ts
+@@ -0,0 +1,13 @@
++import { describe, expect, it } from 'vitest';
++import { isUnreadable } from './library';
++
++describe('isUnreadable', () => {
++  it('is true only when the server says the row cannot be read', () => {
++    expect(isUnreadable({ readable: false })).toBe(true);
++    expect(isUnreadable({ readable: true })).toBe(false);
++  });
++
++  it('treats a server that does not send the flag as readable', () => {
++    expect(isUnreadable({})).toBe(false);
++  });
++});
+diff --git a/frontend/src/entities/analysis/model/library.ts b/frontend/src/entities/analysis/model/library.ts
+index 249d8fb..0f2c430 100644
+--- a/frontend/src/entities/analysis/model/library.ts
++++ b/frontend/src/entities/analysis/model/library.ts
+@@ -10,8 +10,16 @@ export type SavedSummary = {
+   classifierVersion: string;
+   rulesetVersion: string;
+   createdAt: string;
++  /**
++   * False when the server could not decrypt the title (saved with another key, or damaged). The
++   * title is then empty and the analysis cannot be opened, only deleted. Missing means readable,
++   * so an older server keeps working.
++   */
++  readable?: boolean;
+ };
+ 
++export const isUnreadable = (item: Pick<SavedSummary, 'readable'>) => item.readable === false;
++
+ export type LibraryPage = { items: SavedSummary[]; page: number; size: number; total: number };
+ 
+ export type SavedDetail = {
+diff --git a/frontend/src/pages/library/ui/library-item.tsx b/frontend/src/pages/library/ui/library-item.tsx
+index 9fd28fc..a14a789 100644
+--- a/frontend/src/pages/library/ui/library-item.tsx
++++ b/frontend/src/pages/library/ui/library-item.tsx
+@@ -1,5 +1,10 @@
+-import { Eye, ShieldCheck, Trash } from '@/shared/ui';
+-import { getScoreLabel, type SavedSummary, type ScoreLabel } from '@/entities/analysis';
++import { Eye, Info, ShieldCheck, Trash } from '@/shared/ui';
++import {
++  getScoreLabel,
++  isUnreadable,
++  type SavedSummary,
++  type ScoreLabel,
++} from '@/entities/analysis';
+ 
+ const PILL: Record<ScoreLabel, string> = {
+   'Low risk': 'text-emerald-300 ring-emerald-400/40',
+@@ -11,7 +16,42 @@ const DATE = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' });
+ 
+ type Props = { item: SavedSummary; onOpen: () => void; onDelete: () => void };
+ 
++/** Shown for a row the server could not decrypt. It cannot be opened, but it can be deleted. */
++function UnreadableItem({ item, onDelete }: Omit<Props, 'onOpen'>) {
++  const isPdf = item.sourceType === 'PDF';
++  const when = DATE.format(new Date(item.createdAt));
++  return (
++    <li className="fp-glass flex flex-wrap items-center gap-5 rounded-2xl p-5 ring-1 ring-amber-400/30">
++      <span
++        aria-hidden="true"
++        className="grid size-16 shrink-0 place-items-center rounded-xl bg-white/10 text-sm font-extrabold text-white/60"
++      >
++        {isPdf ? 'PDF' : 'TXT'}
++      </span>
++      <div className="min-w-0 flex-1 basis-56 border-white/15 sm:border-s sm:ps-5">
++        <p className="text-xl font-bold text-white/80">Can’t be opened</p>
++        <p className="mt-1 text-sm text-white/70">
++          {when} · {isPdf ? 'PDF' : 'Pasted text'}
++        </p>
++        <p className="mt-2 flex items-start gap-2 text-sm text-amber-200">
++          <Info className="mt-0.5 size-4 shrink-0" />
++          Saved with a different encryption key, or the data is damaged. You can delete it.
++        </p>
++      </div>
++      <button
++        type="button"
++        aria-label={`Delete unreadable analysis from ${when}`}
++        onClick={onDelete}
++        className="fp-btn border border-red-400/60 bg-red-500/5 px-5 py-2.5 text-red-300 hover:bg-red-500/15"
++      >
++        <Trash className="size-5" /> Delete
++      </button>
++    </li>
++  );
++}
++
+ export function LibraryItem({ item, onOpen, onDelete }: Props) {
++  if (isUnreadable(item)) return <UnreadableItem item={item} onDelete={onDelete} />;
+   const label = getScoreLabel(item.score);
+   const isPdf = item.sourceType === 'PDF';
+   return (
+diff --git a/frontend/src/pages/library/ui/library.test.tsx b/frontend/src/pages/library/ui/library.test.tsx
+index 50d4c62..baf730b 100644
+--- a/frontend/src/pages/library/ui/library.test.tsx
++++ b/frontend/src/pages/library/ui/library.test.tsx
+@@ -10,6 +10,7 @@ const api = vi.hoisted(() => ({
+ }));
+ vi.mock('@/entities/analysis', async (original) => ({ ...(await original()), ...api }));
+ 
++import { ApiError } from '@/shared/api';
+ import { Library } from './library';
+ 
+ const item = {
+@@ -22,6 +23,9 @@ const item = {
+   createdAt: '2026-12-18T00:00:00Z',
+ };
+ const onePage = { items: [item], page: 0, size: 10, total: 1 };
++// The server could not decrypt this one: the title is empty and it is marked unreadable.
++const broken = { ...item, id: '9', title: '', readable: false };
++const withBroken = { ...onePage, items: [item, broken], total: 2 };
+ 
+ describe('Library', () => {
+   beforeEach(() => {
+@@ -114,4 +118,79 @@ describe('Library', () => {
+       '/analyze',
+     );
+   });
++  describe('an analysis that cannot be decrypted', () => {
++    it('is marked and the other analyses still load', async () => {
++      api.listSaved.mockResolvedValue(withBroken);
++      render(<Library />);
++      expect(await screen.findByText('Netflix terms')).toBeInTheDocument();
++      expect(screen.getByText('Can’t be opened')).toBeInTheDocument();
++      expect(screen.getByRole('status')).toHaveTextContent(
++        '1 saved analysis on this page can’t be opened',
++      );
++    });
++
++    it('offers only Delete for it, not Open', async () => {
++      api.listSaved.mockResolvedValue(withBroken);
++      render(<Library />);
++      await screen.findByText('Can’t be opened');
++      expect(screen.getAllByRole('button', { name: /^Open / })).toHaveLength(1);
++      expect(screen.getByRole('button', { name: 'Open Netflix terms' })).toBeInTheDocument();
++      expect(
++        screen.getByRole('button', { name: /^Delete unreadable analysis from/ }),
++      ).toBeInTheDocument();
++    });
++
++    it('can be deleted after a plain confirmation', async () => {
++      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
++      api.listSaved.mockResolvedValue(withBroken);
++      render(<Library />);
++      await userEvent.click(
++        await screen.findByRole('button', { name: /^Delete unreadable analysis from/ }),
++      );
++      expect(confirm).toHaveBeenCalledWith('Delete this analysis that cannot be opened?');
++      expect(api.deleteSaved).toHaveBeenCalledWith('9');
++      confirm.mockRestore();
++    });
++
++    it('counts every one on the page', async () => {
++      api.listSaved.mockResolvedValue({
++        ...withBroken,
++        items: [item, broken, { ...broken, id: '10' }],
++        total: 3,
++      });
++      render(<Library />);
++      await screen.findByText('Netflix terms');
++      expect(screen.getByRole('status')).toHaveTextContent(
++        '2 saved analyses on this page can’t be opened',
++      );
++    });
++
++    it('does not stop the search from working', async () => {
++      api.listSaved.mockResolvedValue(withBroken);
++      render(<Library />);
++      await screen.findByText('Can’t be opened');
++      await userEvent.type(screen.getByRole('searchbox'), 'netflix');
++      expect(screen.getByText('Netflix terms')).toBeInTheDocument();
++      expect(screen.queryByText('Can’t be opened')).not.toBeInTheDocument();
++      // The notice still says how many are on the page, whatever the search shows.
++      expect(screen.getByRole('status')).toBeInTheDocument();
++    });
++
++    it('shows no notice when everything is readable, or the server sends no flag', async () => {
++      render(<Library />);
++      await screen.findByText('Netflix terms');
++      expect(screen.queryByRole('status')).not.toBeInTheDocument();
++    });
++
++    it('shows the server’s message if a row turns out to be unreadable when opened', async () => {
++      api.getSaved.mockRejectedValue(
++        new ApiError(409, { detail: 'This saved analysis cannot be opened.' }, null),
++      );
++      render(<Library />);
++      await userEvent.click(await screen.findByRole('button', { name: 'Open Netflix terms' }));
++      expect(await screen.findByRole('alert')).toHaveTextContent(
++        'This saved analysis cannot be opened.',
++      );
++    });
++  });
+ });
+diff --git a/frontend/src/pages/library/ui/library.tsx b/frontend/src/pages/library/ui/library.tsx
+index 1821e72..b45a008 100644
+--- a/frontend/src/pages/library/ui/library.tsx
++++ b/frontend/src/pages/library/ui/library.tsx
+@@ -6,6 +6,7 @@ import {
+   deleteMyData,
+   deleteSaved,
+   getSaved,
++  isUnreadable,
+   listSaved,
+   type LibraryPage,
+   type SavedDetail,
+@@ -55,7 +56,12 @@ export function Library() {
+ 
+   const remove = (id: string, title: string) =>
+     run(async () => {
+-      if (!window.confirm(`Delete "${title}"?`)) return;
++      if (
++        !window.confirm(
++          title ? `Delete "${title}"?` : 'Delete this analysis that cannot be opened?',
++        )
++      )
++        return;
+       await deleteSaved(id);
+       if (open?.summary.id === id) setOpen(null);
+       setVersion((v) => v + 1);
+@@ -80,6 +86,8 @@ export function Library() {
+   // The list is paged by the server, so the search narrows the page that is on screen.
+   const needle = query.trim().toLowerCase();
+   const shown = (data?.items ?? []).filter((i) => i.title.toLowerCase().includes(needle));
++  // Counted on the whole page, not on what the search leaves on screen.
++  const unreadable = (data?.items ?? []).filter(isUnreadable).length;
+ 
+   return (
+     <div className="flex flex-col gap-6">
+@@ -126,6 +134,20 @@ export function Library() {
+         <p>No saved analysis on this page matches “{query.trim()}”.</p>
+       )}
+ 
++      {unreadable > 0 && (
++        <p
++          role="status"
++          className="rounded-2xl bg-amber-400/10 p-4 text-sm text-amber-100 ring-1 ring-amber-300/30"
++        >
++          {unreadable === 1
++            ? '1 saved analysis on this page can’t be opened'
++            : `${unreadable} saved analyses on this page can’t be opened`}
++          . {unreadable === 1 ? 'It was' : 'They were'} saved with a different encryption key, or
++          the data is damaged. Your other analyses are not affected, and you can delete{' '}
++          {unreadable === 1 ? 'it' : 'them'}.
++        </p>
++      )}
++
+       <ul className="flex flex-col gap-4">
+         {shown.map((item) => (
+           <LibraryItem
+-- 
+2.43.0
+

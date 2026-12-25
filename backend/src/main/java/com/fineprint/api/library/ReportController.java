@@ -50,22 +50,42 @@ public class ReportController {
   public ResponseEntity<Report> report(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
     SavedSummary summary =
         library.find(userId(jwt), id).orElseThrow(LibraryController.NotFound::new);
+    if (!summary.readable()) {
+      throw new UnreadableAnalysisException();
+    }
     return download("fineprint-report-" + id + ".json", report(summary));
   }
 
   @GetMapping("/export")
   public ResponseEntity<DataExport> export(@AuthenticationPrincipal Jwt jwt) {
-    List<Report> all = library.listAll(userId(jwt)).stream().map(this::report).toList();
+    List<Report> all =
+        library.listAll(userId(jwt)).stream().map(this::reportOrPlaceholder).toList();
     return download(
         "fineprint-export.json",
         new DataExport(
             jwt.getClaimAsString("email"), clock.instant(), AnalysisService.DISCLAIMER, all));
   }
 
+  /** Throws {@link UnreadableAnalysisException} when the evidence cannot be decrypted. */
   private Report report(SavedSummary summary) {
     List<Finding> findings = library.findings(summary.id());
     return new Report(
         summary, AnalysisService.DISCLAIMER, findings, explanations.forFindings(findings));
+  }
+
+  /**
+   * The export lists everything stored. An analysis that cannot be read is still listed, with its
+   * score and dates and no text, so one bad row does not stop the person from exporting the rest.
+   */
+  private Report reportOrPlaceholder(SavedSummary summary) {
+    if (summary.readable()) {
+      try {
+        return report(summary);
+      } catch (UnreadableAnalysisException e) {
+        // Listed as unreadable below.
+      }
+    }
+    return new Report(summary.unreadable(), AnalysisService.DISCLAIMER, List.of(), List.of());
   }
 
   private static <T> ResponseEntity<T> download(String filename, T body) {
