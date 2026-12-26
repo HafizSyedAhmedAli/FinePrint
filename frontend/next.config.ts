@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   poweredByHeader: false,
   reactStrictMode: true,
+  experimental: {
+    // Uploads pass through this proxy. Its default cap is 10 MB, which would cut off a PDF at the
+    // 10 MB limit (the multipart envelope adds a few hundred bytes). The backend sets the real limit.
+    proxyClientMaxBodySize: '12mb',
+  },
   // The browser only talks to this origin; /api/* is forwarded to Spring. One origin means no CORS
   // and the SameSite=Strict auth cookies work as intended.
   async rewrites() {

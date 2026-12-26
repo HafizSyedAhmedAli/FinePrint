@@ -1,5 +1,5 @@
 import type { ComponentType, SVGProps } from 'react';
-import { Database, Refresh, ShieldCheck, Tag } from '@/shared/ui';
+import { Database, Info, Refresh, ShieldCheck, Tag } from '@/shared/ui';
 
 type Row = {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
@@ -50,8 +50,8 @@ export function ExampleResultCard() {
             <svg viewBox="0 0 120 68" className="w-full overflow-visible" aria-hidden="true">
               <defs>
                 <linearGradient id="gauge" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stopColor="#0fbf86" />
-                  <stop offset="1" stopColor="#6dffd0" />
+                  <stop offset="0" stopColor="#f59e0b" />
+                  <stop offset="1" stopColor="#ef4444" />
                 </linearGradient>
                 <filter id="gauge-glow" x="-20%" y="-20%" width="140%" height="140%">
                   <feGaussianBlur stdDeviation="2.5" />
@@ -68,7 +68,7 @@ export function ExampleResultCard() {
               <path
                 d="M10 60 A50 50 0 0 1 110 60"
                 pathLength={100}
-                stroke="#34f5b4"
+                stroke="#ef4444"
                 strokeOpacity="0.6"
                 strokeWidth="9"
                 strokeLinecap="round"
@@ -87,14 +87,14 @@ export function ExampleResultCard() {
               />
             </svg>
             <p className="absolute inset-x-0 bottom-0 text-center text-5xl leading-none font-bold">
-              7<span className="ml-1 text-xl font-normal text-white/75">/ 10</span>
+              8<span className="ml-1 text-xl font-normal text-white/75">/ 10</span>
             </p>
           </div>
-          <div className="mt-5 flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#34f5b4]/25 to-[#34f5b4]/5 p-3 ring-1 ring-[#34f5b4]/30">
-            <ShieldCheck className="size-9 shrink-0 text-[#34f5b4] drop-shadow-[0_0_8px_rgb(52_245_180/0.7)]" />
+          <div className="mt-5 flex items-center gap-3 rounded-xl bg-gradient-to-r from-red-500/25 to-red-500/5 p-3 ring-1 ring-red-400/40">
+            <Info className="size-9 shrink-0 text-red-300 drop-shadow-[0_0_8px_rgb(248_113_113/0.7)]" />
             <p className="text-xs leading-tight text-white/65">
-              <span className="block text-base font-semibold text-[#34f5b4]">Generally Safe</span>A
-              few risky clauses found.
+              <span className="block text-base font-semibold text-red-300">High risk</span>
+              Several risky clauses found. 1 = lowest risk, 10 = highest.
             </p>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { HomePage } from './home-page';
@@ -41,6 +41,14 @@ describe('HomePage', () => {
     render(<HomePage />);
     expect(screen.getByText(/example result/i)).toBeInTheDocument();
     expect(screen.queryByText(/10K\+|50K\+|99\.9%|4\.8\/5/)).not.toBeInTheDocument();
+  });
+
+  it('shows an example score whose label matches the app (1 is lowest risk, 10 is highest)', () => {
+    render(<HomePage />);
+    const card = within(screen.getByRole('figure', { name: /example of a fineprint result/i }));
+    expect(card.getByText('High risk')).toBeInTheDocument();
+    expect(card.getByText(/1 = lowest risk, 10 = highest/)).toBeInTheDocument();
+    expect(card.queryByText(/generally safe/i)).not.toBeInTheDocument();
   });
 
   it('switches the example explanation to Urdu', async () => {
