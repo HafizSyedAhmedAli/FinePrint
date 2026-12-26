@@ -28,18 +28,18 @@ const detail = {
   explanations: [],
 };
 
-test('the report page prints, and the checklist follows the language', async ({ page }) => {
+test('the report page downloads, and the checklist follows the language', async ({ page }) => {
   await page.route('**/api/v1/me', (route) => route.fulfill({ json: user }));
   await page.route('**/api/v1/me/analyses/1', (route) => route.fulfill({ json: detail }));
 
   await page.goto('/library/1/print');
   await expect(page.getByRole('heading', { name: 'Netflix terms' })).toBeVisible();
   await expect(page.getByText(/opt out of arbitration/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Download Report' })).toBeVisible();
 
   await page.getByRole('button', { name: 'اردو' }).click();
   await expect(page.getByText('چیک لسٹ')).toBeVisible();
 
   await page.emulateMedia({ media: 'print' });
-  await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Download Report' })).toBeHidden();
 });
