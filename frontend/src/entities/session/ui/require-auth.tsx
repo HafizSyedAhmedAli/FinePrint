@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { routes } from '@/shared/config';
+import { LoadingScreen } from '@/shared/ui';
 import { loadSession } from '../api/session-api';
 import type { User } from '../model/types';
 
@@ -64,9 +65,5 @@ export function RequireAuth({ children }: Props) {
       </p>
     );
   }
-  return (
-    <p role="status" className="p-8 text-center">
-      Loading…
-    </p>
-  );
+  return <LoadingScreen message="Checking your session…" />;
 }

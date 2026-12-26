@@ -13,7 +13,7 @@ import {
 } from '@/entities/analysis';
 import { LanguageToggle } from '@/features/toggle-language';
 import { routes } from '@/shared/config';
-import { Clipboard } from '@/shared/ui';
+import { Clipboard, LoadingScreen } from '@/shared/ui';
 import { Checklist } from '@/widgets/analysis-summary';
 import { ArrowLeftIcon, DownloadIcon, TrashIcon } from './report-icons';
 import {
@@ -81,7 +81,7 @@ export function Report({ id }: { id: string }) {
             {error}
           </p>
         ) : (
-          <p role="status">Loading…</p>
+          <LoadingScreen variant="inline" message="Preparing your report…" />
         )}
       </main>
     );

@@ -336,3 +336,68 @@ details.fp-faq > summary::-webkit-details-marker {
     stroke: #bbb;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Loading screen                                                      */
+/* ------------------------------------------------------------------ */
+/* The same backdrop as .fp-page, without its positioning, so it can also sit in a fixed overlay. */
+.fp-loading {
+  color: #fff;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  background-color: #031511;
+  background-image:
+    radial-gradient(55% 45% at 50% 38%, rgb(16 185 129 / 0.16), transparent 70%),
+    radial-gradient(50% 35% at 0% 0%, rgb(16 185 129 / 0.22), transparent 70%),
+    radial-gradient(50% 35% at 100% 100%, rgb(16 185 129 / 0.26), transparent 70%),
+    linear-gradient(180deg, #04201a 0%, #031511 40%, #02100d 100%);
+}
+
+/* An unknown wait: a glowing segment travels along the track. It never claims a percentage. */
+@keyframes fp-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(190%);
+  }
+}
+.fp-bar {
+  animation: fp-bar 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Six dots light up one after the other. */
+@keyframes fp-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.28;
+    transform: scale(1);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.55);
+    background-color: #34f5b4;
+    box-shadow: 0 0 12px #34f5b4;
+  }
+}
+.fp-dot {
+  animation: fp-dot 2.1s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.3s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-bar,
+  .fp-dot {
+    animation: none !important;
+  }
+  .fp-bar {
+    transform: translateX(30%);
+  }
+}

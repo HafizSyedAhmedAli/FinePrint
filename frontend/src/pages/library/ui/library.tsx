@@ -12,7 +12,7 @@ import {
   type SavedDetail,
 } from '@/entities/analysis';
 import { routes } from '@/shared/config';
-import { Button, Download, Folder, Search, Trash } from '@/shared/ui';
+import { Button, Download, Folder, LoadingScreen, Search, Trash } from '@/shared/ui';
 import { LibraryItem } from './library-item';
 import { AnalyzeAnotherBanner } from '@/widgets/analysis-result';
 import { SavedView } from './saved-view';
@@ -121,7 +121,9 @@ export function Library() {
           {error}
         </p>
       )}
-      {!data && !error && <p role="status">Loading…</p>}
+      {!data && !error && (
+        <LoadingScreen variant="inline" message="Fetching your saved analyses…" />
+      )}
       {data?.total === 0 && (
         <div className="fp-glass flex flex-col items-center gap-4 rounded-2xl p-8 text-center">
           <p>You have not saved anything yet.</p>

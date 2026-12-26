@@ -1,4 +1,4 @@
-import { LogoIcon } from '@/shared/ui';
+import { LogoIcon } from './icons';
 
 export function Logo({ size = 'md' }: { size?: 'md' | 'sm' }) {
   const text = size === 'md' ? 'text-[1.7rem]' : 'text-2xl';

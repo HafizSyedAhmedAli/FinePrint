@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { routes } from '@/shared/config';
 import { ChevronDown, HomeFilled } from '@/shared/ui';
 import type { ReactNode } from 'react';
-import { Logo } from './logo';
+import { Logo } from '@/shared/ui';
 
 type Variant = 'home' | 'auth' | 'app';
 

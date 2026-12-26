@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { routes } from '@/shared/config';
 import { Github } from '@/shared/ui';
-import { Logo } from './logo';
+import { Logo } from '@/shared/ui';
 
 const LINKS = [
   { href: '#top', label: 'Home' },

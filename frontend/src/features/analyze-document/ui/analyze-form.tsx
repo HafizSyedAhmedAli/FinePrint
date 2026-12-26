@@ -2,7 +2,7 @@
 
 import { useRef, useState, type DragEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { analyze, type AnalysisResult } from '@/entities/analysis';
-import { Button, Clipboard, Info, Play, Upload } from '@/shared/ui';
+import { Button, Clipboard, Info, LoadingScreen, Play, Upload } from '@/shared/ui';
 import { validateFile } from '../model/validate-file';
 import { SelectedFilePanel } from './selected-file-panel';
 
@@ -81,7 +81,14 @@ export function AnalyzeForm({ onResult }: Props) {
     'fp-btn justify-center rounded-full px-2 py-3 text-base font-medium whitespace-nowrap sm:px-4 sm:text-lg text-white/85 aria-selected:bg-gradient-to-b aria-selected:from-[#3df5b5] aria-selected:to-[#14d393] aria-selected:text-[#03140f] aria-selected:shadow-[0_8px_24px_-8px_rgb(16_231_160/0.7)] hover:text-white aria-selected:hover:text-[#03140f]';
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-5" aria-busy={busy}>
+      {busy && (
+        <LoadingScreen
+          variant="overlay"
+          message="Analyzing your document, please wait…"
+          delayMs={300}
+        />
+      )}
       <div
         role="tablist"
         aria-label="How to add your contract"

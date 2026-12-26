@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -89,6 +89,28 @@ describe('AnalyzeForm', () => {
     await userEvent.upload(input, new File(['%PDF-'], 'other.pdf', { type: 'application/pdf' }));
     expect(screen.getByText('other.pdf')).toBeInTheDocument();
     expect(screen.queryByText('terms.pdf')).not.toBeInTheDocument();
+  });
+
+  it('covers the page with the loading screen while a slow analysis runs', async () => {
+    let finish: (value: unknown) => void = () => {};
+    analyze.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    render(<AnalyzeForm onResult={vi.fn()} />);
+    await pasteText(longText);
+    await submit();
+    expect(await screen.findByText('Analyzing your document, please wait…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Analyzing…' })).toBeDisabled();
+    finish({ score: 1 });
+    await waitFor(() =>
+      expect(screen.queryByText('Analyzing your document, please wait…')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('does not flash the loading screen for a quick analysis', async () => {
+    analyze.mockResolvedValue({ score: 1 });
+    render(<AnalyzeForm onResult={vi.fn()} />);
+    await pasteText(longText);
+    await submit();
+    expect(screen.queryByText('Analyzing your document, please wait…')).not.toBeInTheDocument();
   });
 
   it('lets the person remove the chosen file', async () => {
