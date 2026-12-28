@@ -21,7 +21,7 @@ Git, Docker Desktop (running), JDK 21, Bun 1.2 or newer, Node 22.
 ```powershell
 git clone https://github.com/HafizSyedAhmedAli/FinePrint.git
 cd FinePrint
-Copy-Item .env.example .env
+node scripts/setup-env.mjs
 bun install
 docker compose up -d db
 ```
@@ -42,7 +42,15 @@ bun run dev
 ```
 
 Open http://localhost:3000. API health: http://localhost:8080/actuator/health.
-Whole stack in containers: `docker compose up --build`.
+Whole stack in containers (needs the `.env` from the first step; the app will not start with the
+placeholder secrets in `.env.example`):
+
+```powershell
+docker compose up --build
+```
+
+The first build downloads dependencies and takes several minutes; later builds are cached.
+Open http://localhost:3000.
 
 ## Tests
 
